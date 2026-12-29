@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Inspección de Vehículos - Insularmed</title>
+  <meta name="theme-color" content="#00338d" />
+  <meta name="description" content="Aplicación PWA para el control de inspección de Ambulancias y Motos - Insularmed" />
+  <link rel="icon" href="logo_insularmed.png" type="image/png" />
+  <link rel="apple-touch-icon" href="logo_insularmed.png" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              dark: '#00338d',     /* Azul corporativo principal del logo */
+              accent: '#0052cc',   /* Azul real del logo */
+              sky: '#0284c7',      /* Azul brillante hover */
+              green: '#0b7a1e',    /* Verde corporativo del logo */
+              gold: '#eab308',     /* Amarillo / Dorado del logo */
+              red: '#991b1b'       /* Rojo carmesí de acento / alerta */
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Manifest PWA dinámico -->
+  <link id="pwa-manifest" rel="manifest" />
+
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .signature-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       PANTALLA DE LOGIN (CONTROL DE ACCESO)
+  ========================================================== -->
+  <div id="login-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-brand-dark via-[#002870] to-[#001a4d] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
+      <!-- Encabezado con Logo -->
+      <div class="bg-slate-50 px-6 py-7 text-center border-b border-slate-200">
+        <!-- Logo corporativo: se carga automáticamente al estar en la misma carpeta -->
+        <img src="logo_insularmed.png" alt="Logo Insularmed"
+          onerror="this.onerror=null; this.src='https://placehold.co/220x80/00338d/ffffff?text=INSULARMED';"
+          class="h-16 mx-auto object-contain mb-3" />
+        <h1 class="text-xl font-extrabold text-brand-dark tracking-tight">Control de Inspección</h1>
+        <p class="text-xs font-medium text-slate-500 mt-1">Flota de Ambulancias y Motos • Insularmed</p>
+      </div>
+
+      <!-- Formulario de Acceso -->
+      <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label for="login-user" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Usuario</label>
+          <input id="login-user" type="text" required autocomplete="username" placeholder="Ingrese su usuario"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent focus:border-brand-accent outline-none transition" />
+        </div>
+        <div>
+          <label for="login-pass" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Contraseña</label>
+          <input id="login-pass" type="password" required autocomplete="current-password" placeholder="Ingrese su contraseña"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent focus:border-brand-accent outline-none transition" />
+        </div>
+        <p id="login-error" class="hidden text-xs font-semibold text-brand-red bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+        <button type="submit"
+          class="w-full py-3.5 rounded-xl bg-brand-dark hover:bg-brand-accent text-white font-bold text-sm shadow-lg shadow-brand-dark/25 transition active:scale-[0.98]">
+          Iniciar Sesión
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APLICACIÓN PRINCIPAL
+  ========================================================== -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
+
+    <!-- ENCABEZADO CORPORATIVO -->
+    <header class="sticky top-0 z-30 bg-brand-dark text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="bg-white rounded-xl p-1.5 shadow-sm shrink-0">
+            <img src="logo_insularmed.png" alt="Logo Insularmed"
+              onerror="this.onerror=null; this.src='https://placehold.co/120x40/00338d/ffffff?text=INSULARMED';"
+              class="h-8 w-auto object-contain" />
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold leading-tight truncate">Inspección de Vehículos</h1>
+            <p class="text-[11px] text-blue-100 truncate">
+              <span id="header-user-name">Usuario</span> • <span id="header-user-role" class="font-semibold text-brand-gold">Rol</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Botón Instalar PWA -->
+          <button id="btn-install-pwa" onclick="installPWA()" class="hidden px-3 py-2 rounded-xl bg-brand-gold text-slate-900 text-xs font-bold shadow hover:bg-yellow-400 transition">
+            Instalar
+          </button>
+          <!-- Cerrar Sesión -->
+          <button onclick="logout()" title="Cerrar Sesión"
+            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+            <span class="hidden sm:inline">Salir</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Navegación por Pestañas -->
+      <nav class="bg-[#002870] border-t border-white/10">
+        <div class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto">
+          <button id="tab-btn-form" onclick="switchTab('form')"
+            class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-brand-gold text-white whitespace-nowrap transition">
+            📝 Inspección
+          </button>
+          <button id="tab-btn-history" onclick="switchTab('history')"
+            class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-blue-100 hover:text-white whitespace-nowrap transition">
+            📋 Historial (<span id="history-count">0</span>)
+          </button>
+          <button id="tab-btn-admin" onclick="switchTab('admin')"
+            class="hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-blue-100 hover:text-white whitespace-nowrap transition">
+            ⚙️ Admin &amp; Sheets
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+      <!-- =====================================
+           PESTAÑA 1: FORMULARIO DE INSPECCIÓN
+      ====================================== -->
+      <section id="tab-form" class="space-y-5">
+
+        <!-- SELECTOR DE TIPO DE VEHÍCULO -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Seleccione el tipo de unidad</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="btn-type-ambulancia" type="button" onclick="selectVehicleType('Ambulancia')"
+              class="flex flex-col sm:flex-row items-center justify-center gap-2 py-3.5 px-4 rounded-2xl border-2 border-brand-dark bg-brand-dark text-white font-bold text-sm shadow-sm transition">
+              <span class="text-xl">🚑</span>
+              <span>Ambulancia (48 ítems)</span>
+            </button>
+            <button id="btn-type-moto" type="button" onclick="selectVehicleType('Moto')"
+              class="flex flex-col sm:flex-row items-center justify-center gap-2 py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-sm hover:border-brand-accent transition">
+              <span class="text-xl">🏍️</span>
+              <span>Moto (30 ítems)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DATOS GENERALES DEL VEHÍCULO Y OPERADOR -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-brand-dark">Datos de la Unidad y Operador</h2>
+            <span id="badge-vehicle-type" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-brand-dark">Ambulancia</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="f-vehiculo" class="block text-xs font-bold text-slate-600 mb-1">Vehículo / Unidad *</label>
+              <select id="f-vehiculo"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-accent outline-none">
+                <option value="">Seleccione unidad...</option>
+                <option value="Ambulancia Azul">Ambulancia Azul</option>
+                <option value="Ambulancia Verde">Ambulancia Verde</option>
+                <option value="Ambulancia Amarilla">Ambulancia Amarilla</option>
+                <option value="Unidad de Avance Santa Fe">Unidad de Avance Santa Fe</option>
+                <option value="Unidad de Avance Cherry">Unidad de Avance Cherry</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-placa" class="block text-xs font-bold text-slate-600 mb-1">Placa *</label>
+              <input id="f-placa" type="text" placeholder="Ej. AA123BB"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div>
+              <label for="f-kms" class="block text-xs font-bold text-slate-600 mb-1">Kilometraje (KMS)</label>
+              <input id="f-kms" type="number" min="0" placeholder="Ej. 45200"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div>
+              <label for="f-fecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+              <input id="f-fecha" type="date"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div>
+              <label for="f-operador" class="block text-xs font-bold text-slate-600 mb-1">Operador que Recibe *</label>
+              <input id="f-operador" type="text" oninput="syncOperatorInfo()" placeholder="Nombre del operador que recibe"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div>
+              <label for="f-ci" class="block text-xs font-bold text-slate-600 mb-1">C.I. Operador que Recibe</label>
+              <input id="f-ci" type="text" oninput="syncOperatorInfo()" placeholder="Ej. V-12345678"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div>
+              <label for="f-operador-entrega" class="block text-xs font-bold text-slate-600 mb-1">Operador que Entrega *</label>
+              <input id="f-operador-entrega" type="text" oninput="syncOperatorInfo()" placeholder="Nombre de quien entrega"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div>
+              <label for="f-ci-entrega" class="block text-xs font-bold text-slate-600 mb-1">C.I. Operador que Entrega</label>
+              <input id="f-ci-entrega" type="text" oninput="syncOperatorInfo()" placeholder="Ej. V-87654321"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nivel de Combustible</label>
+              <div class="grid grid-cols-5 gap-2">
+                <button type="button" onclick="setFuel('E')" data-fuel="E" class="fuel-btn py-2 rounded-xl border border-slate-300 text-xs font-bold transition">E</button>
+                <button type="button" onclick="setFuel('1/4')" data-fuel="1/4" class="fuel-btn py-2 rounded-xl border border-slate-300 text-xs font-bold transition">1/4</button>
+                <button type="button" onclick="setFuel('1/2')" data-fuel="1/2" class="fuel-btn py-2 rounded-xl border border-brand-dark bg-brand-dark text-white text-xs font-bold transition">1/2</button>
+                <button type="button" onclick="setFuel('3/4')" data-fuel="3/4" class="fuel-btn py-2 rounded-xl border border-slate-300 text-xs font-bold transition">3/4</button>
+                <button type="button" onclick="setFuel('F')" data-fuel="F" class="fuel-btn py-2 rounded-xl border border-slate-300 text-xs font-bold transition">F</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LISTA DE COTEJO (CHECKLIST) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-brand-dark">Lista de Cotejo — <span id="checklist-vehicle-label">Ambulancia</span></h3>
+              <p class="text-xs text-slate-500">Marque <b>B</b> (Bueno), <b>R</b> (Regular), <b>D</b> (Deficiente) o <b>N/A</b> (No Aplica) para cada ítem.</p>
+            </div>
+            <button type="button" onclick="markAllGood()"
+              class="px-3.5 py-2 rounded-xl bg-brand-green hover:bg-green-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+              ✓ Marcar todo Bueno
+            </button>
+          </div>
+
+          <!-- Barra de Progreso -->
+          <div class="px-4 sm:px-5 py-3 bg-white border-b border-slate-100 flex items-center gap-3">
+            <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-brand-green transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="progress-text" class="text-xs font-bold text-slate-700 whitespace-nowrap">0 / 48 evaluados</span>
+          </div>
+
+          <!-- Contenedor de Ítems -->
+          <div id="checklist-container" class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- OBSERVACIONES -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <label for="f-observaciones" class="block text-sm font-bold text-brand-dark mb-2">Observaciones / Novedades</label>
+          <textarea id="f-observaciones" rows="3" placeholder="Describa cualquier novedad, daño o requerimiento de mantenimiento..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none resize-y"></textarea>
+        </div>
+
+        <!-- REGISTRO GRÁFICO (FOTOS) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-brand-dark">Registro Gráfico (Fotos)</h4>
+              <p class="text-xs text-slate-500">Tome fotos de la unidad o novedades con la cámara, o adjunte desde la galería (máx. 6).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="f-camera-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-accent hover:bg-brand-sky text-white text-xs font-bold shadow-sm transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
+                Tomar Foto
+              </label>
+              <input id="f-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoInput(event)" />
+
+              <label for="f-gallery-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/></svg>
+                Galería
+              </label>
+              <input id="f-gallery-input" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoInput(event)" />
+            </div>
+          </div>
+
+          <div id="photos-preview" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+          <p id="photos-empty-hint" class="text-xs text-slate-400">No hay fotos adjuntas todavía.</p>
+        </div>
+
+        <!-- FIRMAS TÁCTILES (ENTREGA Y RECEPCIÓN) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Firma Operador que Recibe -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-brand-dark">Firma Operador que Recibe</h4>
+                <p id="sig-operador-label" class="text-xs font-semibold text-brand-accent">Nombre del Operador</p>
+              </div>
+              <button type="button" onclick="clearSignature('sig-operador')" class="text-xs font-semibold text-brand-red hover:underline">Limpiar</button>
+            </div>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl overflow-hidden bg-slate-50">
+              <canvas id="sig-operador" class="signature-canvas w-full h-36 block"></canvas>
+            </div>
+          </div>
+
+          <!-- Firma Operador que Entrega -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-brand-dark">Firma Operador que Entrega</h4>
+                <p id="sig-entrega-label" class="text-xs font-semibold text-brand-accent">Nombre de quien entrega</p>
+              </div>
+              <button type="button" onclick="clearSignature('sig-entrega')" class="text-xs font-semibold text-brand-red hover:underline">Limpiar</button>
+            </div>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl overflow-hidden bg-slate-50">
+              <canvas id="sig-entrega" class="signature-canvas w-full h-36 block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCIONES PRINCIPALES -->
+        <div class="flex flex-col sm:flex-row gap-3 pb-8">
+          <button type="button" onclick="saveInspection()"
+            class="flex-1 py-3.5 px-6 rounded-2xl bg-brand-dark hover:bg-brand-accent text-white font-bold text-sm shadow-lg shadow-brand-dark/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+            💾 Guardar Inspección
+          </button>
+          <button type="button" onclick="resetForm()"
+            class="py-3.5 px-6 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+            Limpiar
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PESTAÑA 2: HISTORIAL
+      ====================================== -->
+      <section id="tab-history" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-extrabold text-brand-dark">Historial de Inspecciones</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="filterHistory('Todas')" data-hfilter="Todas" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-dark text-white">Todas</button>
+            <button onclick="filterHistory('Ambulancia')" data-hfilter="Ambulancia" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Ambulancias</button>
+            <button onclick="filterHistory('Moto')" data-hfilter="Moto" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Motos</button>
+          </div>
+        </div>
+        <div id="history-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- =====================================
+           PESTAÑA 3: ADMIN & GOOGLE SHEETS
+      ====================================== -->
+      <section id="tab-admin" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-brand-dark">Integración con Google Sheets</h2>
+              <p class="text-xs text-slate-500">Solo visible para administradores. Pegue la URL de su Web App de Google Apps Script.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">ADMIN</span>
+          </div>
+
+          <div class="space-y-2">
+            <label for="sheets-url" class="block text-xs font-bold text-slate-700">URL del Webhook (Google Apps Script)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+              <button type="button" onclick="saveSheetsUrl()"
+                class="px-5 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-sky text-white text-xs font-bold shadow transition">
+                Guardar Enlace
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-slate-700">Estado de la conexión</p>
+              <p id="sheets-status" class="text-xs text-slate-500">No configurado</p>
+            </div>
+            <button type="button" onclick="exportCSV()"
+              class="px-4 py-2 rounded-xl bg-brand-green text-white text-xs font-bold hover:bg-green-700 transition">
+              Exportar CSV Local
+            </button>
+          </div>
+        </div>
+
+        <!-- ZONA DE PELIGRO (RESETEO DE LA APP) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-red-200 p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-brand-red">Zona de Peligro (Solo Admin)</h3>
+          <p class="text-xs text-slate-600">Esta acción eliminará todo el historial local guardado en este dispositivo y restablecerá la aplicación.</p>
+          <button type="button" onclick="openResetModal()"
+            class="px-5 py-2.5 rounded-xl bg-brand-red hover:bg-red-800 text-white text-xs font-bold shadow transition">
+            Resetear Aplicación
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: DETALLE DE INSPECCIÓN (SOLO SUPERVISOR / ADMIN) -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
+      <div class="px-5 py-4 bg-brand-dark text-white flex items-center justify-between shrink-0">
+        <h3 id="detail-modal-title" class="font-bold text-sm sm:text-base">Detalle de Inspección</h3>
+        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold">✕</button>
+      </div>
+      <div id="detail-modal-body" class="p-4 sm:p-6 space-y-5 overflow-y-auto text-sm flex-1"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2 shrink-0">
+        <button id="detail-save-sig-btn" type="button" onclick="saveSupervisorValidation()" class="px-4 py-2 rounded-xl bg-brand-dark hover:bg-brand-accent text-white text-xs font-bold">✍️ Validar con Firma</button>
+        <button id="detail-pdf-btn" type="button" class="px-4 py-2 rounded-xl bg-brand-red hover:bg-red-800 text-white text-xs font-bold">📄 Ver / Descargar PDF</button>
+        <button id="detail-whatsapp-btn" type="button" class="px-4 py-2 rounded-xl bg-brand-green hover:bg-green-700 text-white text-xs font-bold">📲 Enviar por WhatsApp</button>
+        <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR RESETEO -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-4">
+      <h3 class="text-base font-extrabold text-brand-red">¿Resetear la aplicación?</h3>
+      <p class="text-xs text-slate-600">Se borrarán permanentemente todas las inspecciones almacenadas localmente en este dispositivo.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cancelar</button>
+        <button onclick="confirmResetApp()" class="px-4 py-2 rounded-xl bg-brand-red text-white text-xs font-bold">Sí, Resetear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR DE TOASTS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- =========================================================
+       LÓGICA DE LA APLICACIÓN
+  ========================================================== -->
+  <script>
+    // ---------- LISTAS DE COTEJO ----------
+    const ITEMS_AMBULANCIA = [
+      // 40 ítems del formulario PDF
+      'Luces Delantera Baja', 'Luces Delanteras Alta', 'Luces Traseras', 'Luces de Frenos',
+      'Luces de Cruce Delantera', 'Luces de Cruce Traseras', 'Luces Intermitentes Delanteras', 'Luces Intermitentes Traseras',
+      'Aceite de Transmisión', 'Aceite de Motor', 'Aceite Dirección', 'Refrigerante',
+      'Radiador', 'Liga de Freno', 'Indicador de Combustible', 'Indicador de Temperatura',
+      'Indicador de Presión de Aceite', 'Odómetro (KMS)', 'Tacómetro (RPM)', 'Velocímetro (KMS/HRS)',
+      'Bocina', 'Sirena', 'Cocteleras', 'Cepillos Limpia Parabrisas',
+      'Cono de Seguridad', 'Gato', 'Extintor de Incendio', 'Neumáticos',
+      'Neumático de Repuesto', 'Tapa de Combustible', 'Retrovisores', 'Vidrio Delantero',
+      'Vidrio Trasero', 'Vidrio Lateral Derecho', 'Vidrio Lateral Izquierdo', 'Dirección',
+      'Suspensión Delantera', 'Suspensión Trasera', 'Pintura Carrocería', 'Orden y Limpieza',
+      // 8 ítems médicos y de climatización agregados
+      'Aire Acondicionado Cabina Conductor', 'Aire Acondicionado Cabina Paciente',
+      'Bombona de Oxígeno', 'Manómetros', 'Humidificadores', 'Monitores',
+      'Aspiradores', 'Luces Internas Cabina Paciente'
+    ];
+
+    const ITEMS_MOTO = [
+      'Luz Delantera Baja', 'Luz Delantera Alta', 'Luz Trasera', 'Luz de Freno',
+      'Luces de Cruce Delanteras', 'Luces de Cruce Traseras', 'Intermitentes', 'Bocina',
+      'Sirena / Baliza', 'Aceite de Motor', 'Líquido de Freno Delantero', 'Líquido de Freno Trasero',
+      'Cadena de Transmisión', 'Piñón y Corona', 'Freno Delantero', 'Freno Trasero',
+      'Neumático Delantero', 'Neumático Trasero', 'Presión de Neumáticos', 'Suspensión Delantera',
+      'Suspensión Trasera', 'Retrovisores', 'Embrague (Clutch)', 'Acelerador',
+      'Tablero / Odómetro', 'Indicador de Combustible', 'Batería', 'Casco y Protección',
+      'Botiquín / Maletero', 'Orden y Limpieza'
+    ];
+
+    const UNITS_BY_TYPE = {
+      Ambulancia: [
+        'Ambulancia Azul',
+        'Ambulancia Verde',
+        'Ambulancia Amarilla',
+        'Unidad de Avance Santa Fe',
+        'Unidad de Avance Cherry'
+      ],
+      Moto: [
+        'Moto GS',
+        'Moto TX'
+      ]
+    };
+
+    // ---------- CONTROL DE ACCESO (USUARIOS Y ROLES) ----------
+    const USERS = {
+      admin: { pass: 'insularmed2026', name: 'Lcdo. Emiluis Lárez', role: 'Admin' },
+      igor: { pass: 'Igor**26', name: 'Igor Oliveros', role: 'Supervisor' },
+      saul: { pass: 'Saul#*26', name: 'Saul Freites', role: 'Operador' },
+      yonathan: { pass: 'Yonathan##26', name: 'Yonathan Fariñas', role: 'Operador' },
+      edixon: { pass: 'Edixon*$26', name: 'Edixon Torres', role: 'Operador' },
+      daniel: { pass: 'Daniel$$26', name: 'Daniel López', role: 'Operador' },
+      julio: { pass: 'Julio&*26', name: 'Julio Centeno', role: 'Operador' },
+      manuel: { pass: 'Manuel$&26', name: 'Manuel Brito', role: 'Supervisor' },
+      diogenes: { pass: 'Dio2026*', name: 'Diogenes Reyes', role: 'Supervisor' },
+      raul: { pass: 'Raul&$26', name: 'Raúl González', role: 'Operador' }
+
+    };
+
+    // ---------- CLAVES DE ALMACENAMIENTO LOCAL ----------
+    const LS_SESSION = 'insularmed_session';
+    const LS_HISTORY = 'insularmed_history';
+    const LS_SHEETS_URL = 'insularmed_sheets_url';
+
+    // Almacenamiento seguro (funciona incluso en vistas previas sin localStorage)
+    const memoryStore = {};
+    function safeGetItem(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+      }
+    }
+    function safeSetItem(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {
+        memoryStore[key] = String(val);
+      }
+    }
+    function safeRemoveItem(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {
+        delete memoryStore[key];
+      }
+    }
+
+    // ---------- ESTADO GLOBAL ----------
+    let currentUser = null;
+    let currentVehicleType = 'Ambulancia';
+    let currentFuel = '1/2';
+    let currentStates = {};
+    let currentPhotos = [];
+    let historyFilter = 'Todas';
+    let currentDetailId = null;
+    let deferredPrompt = null;
+    const signaturePads = {};
+
+    // ---------- INICIALIZACIÓN ----------
+    window.addEventListener('load', () => {
+      try {
+        initPWAManifest();
+      } catch (e) {
+        console.warn('Manifest omitido:', e);
+      }
+
+      const fechaEl = document.getElementById('f-fecha');
+      if (fechaEl) fechaEl.value = new Date().toISOString().split('T')[0];
+
+      // Verificar sesión previa
+      const savedSession = safeGetItem(LS_SESSION);
+      if (savedSession) {
+        try {
+          currentUser = JSON.parse(savedSession);
+          enterApp();
+        } catch (err) {
+          safeRemoveItem(LS_SESSION);
+        }
+      }
+
+      // Cargar URL de Google Sheets si existe
+      const savedUrl = safeGetItem(LS_SHEETS_URL) || '';
+      const sheetsEl = document.getElementById('sheets-url');
+      if (sheetsEl) sheetsEl.value = savedUrl;
+      updateSheetsStatus(savedUrl);
+
+      renderChecklist();
+      renderHistory();
+      updateVehicleOptions();
+      initSignaturePad('sig-operador');
+      initSignaturePad('sig-entrega');
+    });
+
+    // ---------- PWA (INSTALABLE) ----------
+    function initPWAManifest() {
+      const link = document.getElementById('pwa-manifest');
+      if (!link || !window.Blob || !window.URL || !URL.createObjectURL) return;
+      const manifest = {
+        name: 'Inspección de Vehículos - Insularmed',
+        short_name: 'Insularmed',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#00338d',
+        theme_color: '#00338d',
+        icons: [{ src: 'logo_insularmed.png', sizes: '192x192', type: 'image/png' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      link.href = URL.createObjectURL(blob);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('btn-install-pwa').classList.remove('hidden');
+    });
+
+    function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(() => {
+        deferredPrompt = null;
+        document.getElementById('btn-install-pwa').classList.add('hidden');
+      });
+    }
+
+    // ---------- AUTENTICACIÓN ----------
+    function syncOperatorInfo() {
+      const op = (document.getElementById('f-operador')?.value || '').trim();
+      const ci = (document.getElementById('f-ci')?.value || '').trim();
+      const opLabel = document.getElementById('sig-operador-label');
+      if (opLabel) {
+        opLabel.textContent = op ? (ci ? `${op} (${ci})` : op) : 'Nombre del Operador';
+      }
+
+      const ent = (document.getElementById('f-operador-entrega')?.value || '').trim();
+      const ciEnt = (document.getElementById('f-ci-entrega')?.value || '').trim();
+      const entLabel = document.getElementById('sig-entrega-label');
+      if (entLabel) {
+        entLabel.textContent = ent ? (ciEnt ? `${ent} (${ciEnt})` : ent) : 'Nombre de quien entrega';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-user').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+      const errEl = document.getElementById('login-error');
+
+      if (USERS[user] && USERS[user].pass === pass) {
+        currentUser = { username: user, name: USERS[user].name, role: USERS[user].role };
+        safeSetItem(LS_SESSION, JSON.stringify(currentUser));
+        errEl.classList.add('hidden');
+        enterApp();
+        showToast(`Bienvenido, ${currentUser.name}`, 'success');
+      } else {
+        errEl.textContent = 'Usuario o contraseña incorrectos.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('header-user-name').textContent = currentUser.name;
+      document.getElementById('header-user-role').textContent = currentUser.role;
+
+      // Precargar automáticamente el nombre del operador de la sesión
+      document.getElementById('f-operador').value = currentUser.name;
+      syncOperatorInfo();
+
+      // Mostrar pestaña Admin solo para administradores
+      const adminTab = document.getElementById('tab-btn-admin');
+      if (currentUser.role === 'Admin') {
+        adminTab.classList.remove('hidden');
+      } else {
+        adminTab.classList.add('hidden');
+      }
+
+      // Redimensionar canvas de firmas al hacerse visibles
+      setTimeout(() => {
+        resizeCanvas('sig-operador');
+        resizeCanvas('sig-entrega');
+      }, 100);
+
+      // Si es Supervisor, llevarlo directamente al Historial para revisar y firmar
+      if (currentUser.role === 'Supervisor') {
+        switchTab('history');
+      } else {
+        switchTab('form');
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      safeRemoveItem(LS_SESSION);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-pass').value = '';
+      showToast('Sesión cerrada.', 'success');
+    }
+
+    function switchTab(tab) {
+      ['form', 'history', 'admin'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.classList.toggle('border-brand-gold', t === tab);
+          btn.classList.toggle('text-white', t === tab);
+          btn.classList.toggle('border-transparent', t !== tab);
+          btn.classList.toggle('text-blue-100', t !== tab);
+        }
+      });
+      if (tab === 'history') renderHistory();
+      if (tab === 'form') {
+        setTimeout(() => {
+          resizeCanvas('sig-operador');
+          resizeCanvas('sig-entrega');
+        }, 50);
+      }
+    }
+
+    function updateVehicleOptions() {
+      const sel = document.getElementById('f-vehiculo');
+      if (!sel) return;
+      const units = UNITS_BY_TYPE[currentVehicleType] || [];
+      sel.innerHTML = `<option value="">Seleccione unidad...</option>` +
+        units.map(u => `<option value="${u}">${u}</option>`).join('');
+    }
+
+    function selectVehicleType(type) {
+      currentVehicleType = type;
+      currentStates = {};
+      const btnAmb = document.getElementById('btn-type-ambulancia');
+      const btnMoto = document.getElementById('btn-type-moto');
+
+      if (type === 'Ambulancia') {
+        btnAmb.className = 'flex flex-col sm:flex-row items-center justify-center gap-2 py-3.5 px-4 rounded-2xl border-2 border-brand-dark bg-brand-dark text-white font-bold text-sm shadow-sm transition';
+        btnMoto.className = 'flex flex-col sm:flex-row items-center justify-center gap-2 py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-sm hover:border-brand-accent transition';
+      } else {
+        btnMoto.className = 'flex flex-col sm:flex-row items-center justify-center gap-2 py-3.5 px-4 rounded-2xl border-2 border-brand-dark bg-brand-dark text-white font-bold text-sm shadow-sm transition';
+        btnAmb.className = 'flex flex-col sm:flex-row items-center justify-center gap-2 py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-sm hover:border-brand-accent transition';
+      }
+
+      document.getElementById('badge-vehicle-type').textContent = type;
+      document.getElementById('checklist-vehicle-label').textContent = type;
+      updateVehicleOptions();
+      renderChecklist();
+    }
+
+    function setFuel(level) {
+      currentFuel = level;
+      document.querySelectorAll('.fuel-btn').forEach(btn => {
+        const active = btn.dataset.fuel === level;
+        btn.className = active
+          ? 'fuel-btn py-2 rounded-xl border border-brand-dark bg-brand-dark text-white text-xs font-bold transition'
+          : 'fuel-btn py-2 rounded-xl border border-slate-300 text-xs font-bold transition';
+      });
+    }
+
+    function getActiveItems() {
+      return currentVehicleType === 'Ambulancia' ? ITEMS_AMBULANCIA : ITEMS_MOTO;
+    }
+
+    function renderChecklist() {
+      const items = getActiveItems();
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = items.map((item, idx) => {
+        const st = currentStates[item] || '';
+        const btnClass = (val, activeClasses) =>
+          `px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${st === val ? activeClasses : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'}`;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-semibold text-slate-800 leading-snug"><span class="text-slate-400 mr-1">${idx + 1}.</span>${item}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="setItemState(${idx}, 'B')" class="${btnClass('B', 'bg-brand-green border-brand-green text-white')}">B</button>
+              <button type="button" onclick="setItemState(${idx}, 'R')" class="${btnClass('R', 'bg-amber-500 border-amber-500 text-white')}">R</button>
+              <button type="button" onclick="setItemState(${idx}, 'D')" class="${btnClass('D', 'bg-brand-red border-brand-red text-white')}">D</button>
+              <button type="button" onclick="setItemState(${idx}, 'N/A')" class="${btnClass('N/A', 'bg-slate-600 border-slate-600 text-white')}">N/A</button>
+            </div>
+          </div>`;
+      }).join('');
+      updateProgress();
+    }
+
+    function setItemState(idx, state) {
+      const item = getActiveItems()[idx];
+      if (!item) return;
+      currentStates[item] = state;
+      renderChecklist();
+    }
+
+    function markAllGood() {
+      getActiveItems().forEach(item => { currentStates[item] = 'B'; });
+      renderChecklist();
+      showToast('Todos los ítems marcados como Bueno.', 'success');
+    }
+
+    function updateProgress() {
+      const items = getActiveItems();
+      const done = items.filter(i => currentStates[i]).length;
+      const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${done} / ${items.length} evaluados`;
+    }
+
+    // ---------- REGISTRO GRÁFICO (FOTOS) ----------
+    function handlePhotoInput(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      const remaining = 6 - currentPhotos.length;
+      if (remaining <= 0) {
+        showToast('Máximo 6 fotos por inspección.', 'warn');
+        return;
+      }
+      files.slice(0, remaining).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 800;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            currentPhotos.push(canvas.toDataURL('image/jpeg', 0.65));
+            renderPhotosPreview();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPhotosPreview() {
+      const container = document.getElementById('photos-preview');
+      const hint = document.getElementById('photos-empty-hint');
+      hint.classList.toggle('hidden', currentPhotos.length > 0);
+      container.innerHTML = currentPhotos.map((src, i) => `
+        <div class="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+          <img src="${src}" alt="Foto ${i + 1}" class="w-full h-20 object-cover" />
+          <button type="button" onclick="removePhoto(${i})"
+            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-brand-red text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removePhoto(index) {
+      currentPhotos.splice(index, 1);
+      renderPhotosPreview();
+    }
+
+    // ---------- FIRMAS TÁCTILES ----------
+    function initSignaturePad(id) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      let ink = false;
+
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      };
+
+      const start = e => {
+        e.preventDefault();
+        drawing = true;
+        ink = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+
+      const move = e => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const end = () => { drawing = false; };
+
+      canvas.onmousedown = start;
+      canvas.onmousemove = move;
+      canvas.onmouseup = end;
+      canvas.onmouseleave = end;
+      canvas.ontouchstart = start;
+      canvas.ontouchmove = move;
+      canvas.ontouchend = end;
+
+      signaturePads[id] = {
+        canvas,
+        ctx,
+        hasInk: () => ink,
+        clear: () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ink = false;
+        }
+      };
+      resizeCanvas(id);
+    }
+
+    function resizeCanvas(id) {
+      const pad = signaturePads[id];
+      if (!pad) return;
+      const rect = pad.canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const ratio = window.devicePixelRatio || 1;
+      pad.canvas.width = rect.width * ratio;
+      pad.canvas.height = rect.height * ratio;
+      pad.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function clearSignature(id) {
+      if (signaturePads[id]) signaturePads[id].clear();
+    }
+
+    // ---------- GUARDADO DE INSPECCIÓN ----------
+    function collectFormData() {
+      const items = getActiveItems();
+      const resumen = { B: 0, R: 0, D: 0, 'N/A': 0 };
+      const itemMap = {};
+      items.forEach(item => {
+        const st = currentStates[item] || 'N/A';
+        itemMap[item] = st;
+        resumen[st] = (resumen[st] || 0) + 1;
+      });
+
+      const padOp = signaturePads['sig-operador'];
+      const padEnt = signaturePads['sig-entrega'];
+
+      return {
+        id: Date.now(),
+        tipo: currentVehicleType,
+        vehiculo: document.getElementById('f-vehiculo').value.trim(),
+        color: '',
+        placa: document.getElementById('f-placa').value.trim().toUpperCase(),
+        kms: document.getElementById('f-kms').value.trim(),
+        operador: document.getElementById('f-operador').value.trim(),
+        ci: document.getElementById('f-ci').value.trim(),
+        operadorEntrega: document.getElementById('f-operador-entrega').value.trim(),
+        ciEntrega: document.getElementById('f-ci-entrega').value.trim(),
+        modelo: '',
+        fecha: document.getElementById('f-fecha').value,
+        combustible: currentFuel,
+        observaciones: document.getElementById('f-observaciones').value.trim(),
+        items: itemMap,
+        resumen,
+        fotos: [...currentPhotos],
+        firmaOperador: padOp && padOp.hasInk() ? padOp.canvas.toDataURL('image/png') : '',
+        firmaEntrega: padEnt && padEnt.hasInk() ? padEnt.canvas.toDataURL('image/png') : '',
+        validadoSupervisor: false,
+        supervisorNombre: '',
+        firmaSupervisor: '',
+        observacionesSupervisor: ''
+      };
+    }
+
+    async function saveInspection() {
+      const data = collectFormData();
+      if (!data.vehiculo || !data.placa || !data.operador || !data.operadorEntrega) {
+        showToast('Complete Vehículo, Placa, Operador que Recibe y Operador que Entrega.', 'warn');
+        return;
+      }
+
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
+      history.unshift(data);
+      safeSetItem(LS_HISTORY, JSON.stringify(history));
+      renderHistory();
+
+      // Enviar a Google Sheets si está configurado
+      const sheetsUrl = safeGetItem(LS_SHEETS_URL);
+      if (sheetsUrl) {
+        try {
+          await fetch(sheetsUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+        } catch (err) {
+          console.warn('Error enviando a Google Sheets:', err);
+        }
+      }
+
+      showToast('Inspección guardada correctamente.', 'success');
+      resetForm();
+    }
+
+    function buildWhatsAppText(d) {
+      const novedades = Object.entries(d.items)
+        .filter(([, st]) => st === 'R' || st === 'D')
+        .map(([item, st]) => `• ${item}: ${st === 'D' ? 'Deficiente' : 'Regular'}`)
+        .join('\n');
+
+      let txt = `🚑 *INSULARMED - REPORTE DE INSPECCIÓN*\n`;
+      txt += `━━━━━━━━━━━━━━━━━━\n`;
+      txt += `*Tipo:* ${d.tipo}\n`;
+      txt += `*Unidad:* ${d.vehiculo} | *Placa:* ${d.placa}\n`;
+      txt += `*Fecha:* ${d.fecha} | *KMS:* ${d.kms || 'N/A'}\n`;
+      txt += `*Operador Recibe:* ${d.operador} ${d.ci ? `(${d.ci})` : ''}\n`;
+      txt += `*Operador Entrega:* ${d.operadorEntrega || 'N/A'} ${d.ciEntrega ? `(${d.ciEntrega})` : ''}\n`;
+      txt += `*Combustible:* ${d.combustible}\n`;
+      txt += `*Estado:* ${d.validadoSupervisor ? `✅ Validado por ${d.supervisorNombre}` : '⏳ Pendiente de validación'}\n`;
+      txt += `━━━━━━━━━━━━━━━━━━\n`;
+      txt += `✅ Buenos: ${d.resumen.B}  ⚠️ Regulares: ${d.resumen.R}  ❌ Deficientes: ${d.resumen.D}  ➖ N/A: ${d.resumen['N/A'] || 0}\n`;
+      if (novedades) {
+        txt += `\n*Ítems con novedad:*\n${novedades}\n`;
+      }
+      if (d.observaciones) {
+        txt += `\n📝 *Observaciones:* ${d.observaciones}\n`;
+      }
+      if (d.observacionesSupervisor) {
+        txt += `🛡️ *Obs. Supervisor:* ${d.observacionesSupervisor}\n`;
+      }
+      if (d.fotos && d.fotos.length > 0) {
+        txt += `📷 *Registro Gráfico:* ${d.fotos.length} foto(s) adjunta(s) en la app.\n`;
+      }
+      return txt;
+    }
+
+    function sendWhatsAppReport(customData = null) {
+      if (!currentUser || (currentUser.role !== 'Supervisor' && currentUser.role !== 'Admin')) {
+        showToast('Solo el Supervisor o Admin puede enviar el informe por WhatsApp.', 'error');
+        return;
+      }
+      if (!customData) return;
+      const text = encodeURIComponent(buildWhatsAppText(customData));
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function resetForm() {
+      ['f-vehiculo', 'f-placa', 'f-kms', 'f-ci', 'f-operador-entrega', 'f-ci-entrega', 'f-observaciones'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+      if (currentUser) document.getElementById('f-operador').value = currentUser.name;
+      syncOperatorInfo();
+      setFuel('1/2');
+      currentStates = {};
+      currentPhotos = [];
+      renderPhotosPreview();
+      renderChecklist();
+      clearSignature('sig-operador');
+      clearSignature('sig-entrega');
+      showToast('Formulario limpiado.', 'success');
+    }
+
+    // ---------- HISTORIAL ----------
+    function filterHistory(filter) {
+      historyFilter = filter;
+      document.querySelectorAll('.hfilter-btn').forEach(btn => {
+        const active = btn.dataset.hfilter === filter;
+        btn.className = active
+          ? 'hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-dark text-white'
+          : 'hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
+      document.getElementById('history-count').textContent = history.length;
+
+      const filtered = historyFilter === 'Todas' ? history : history.filter(h => h.tipo === historyFilter);
+      const list = document.getElementById('history-list');
+      const canReview = currentUser && (currentUser.role === 'Supervisor' || currentUser.role === 'Admin');
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No hay inspecciones registradas.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(d => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${d.tipo === 'Ambulancia' ? 'bg-blue-100 text-brand-dark' : 'bg-amber-100 text-amber-800'}">${d.tipo}</span>
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${d.validadoSupervisor ? 'bg-green-100 text-brand-green' : 'bg-slate-100 text-slate-600'}">${d.validadoSupervisor ? 'Validada' : 'Pendiente'}</span>
+              </div>
+              <h4 class="font-extrabold text-sm text-slate-900">${d.vehiculo} • ${d.placa}</h4>
+              <p class="text-xs text-slate-500">${d.fecha} — Recibe: ${d.operador}</p>
+            </div>
+            <div class="text-right text-[11px] font-bold">
+              <span class="text-brand-green">B:${d.resumen.B}</span> •
+              <span class="text-amber-600">R:${d.resumen.R}</span> •
+              <span class="text-brand-red">D:${d.resumen.D}</span>
+            </div>
+          </div>
+          ${canReview ? `
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <button onclick="openDetailModal(${d.id})" class="flex-1 py-2 rounded-xl ${d.validadoSupervisor ? 'bg-slate-100 hover:bg-slate-200 text-slate-800' : 'bg-brand-dark hover:bg-brand-accent text-white'} text-xs font-bold transition">${d.validadoSupervisor ? '👁 Ver Inspección' : '✍️ Abrir y Firmar'}</button>
+            <button onclick="whatsappById(${d.id})" class="flex-1 py-2 rounded-xl bg-brand-green hover:bg-green-700 text-xs font-bold text-white transition">📲 WhatsApp</button>
+          </div>` : `
+          <div class="pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-500 text-center">
+            Solo Supervisor / Admin puede abrir, firmar y enviar por WhatsApp
+          </div>`}
+        </div>
+      `).join('');
+    }
+
+    function openDetailModal(id) {
+      if (!currentUser || (currentUser.role !== 'Supervisor' && currentUser.role !== 'Admin')) {
+        showToast('Acceso restringido: solo Supervisor o Admin.', 'error');
+        return;
+      }
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
+      const d = history.find(h => h.id === id);
+      if (!d) return;
+      currentDetailId = id;
+
+      document.getElementById('detail-modal-title').textContent = `${d.tipo} — ${d.vehiculo} (${d.placa}) [Solo lectura]`;
+      const rows = Object.entries(d.items).map(([item, st]) => `
+        <div class="flex justify-between py-1.5 border-b border-slate-100 text-xs">
+          <span>${item}</span>
+          <span class="font-bold ${st === 'B' ? 'text-brand-green' : st === 'R' ? 'text-amber-600' : st === 'D' ? 'text-brand-red' : 'text-slate-400'}">${st}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('detail-modal-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div><b>Fecha:</b> ${d.fecha}</div>
+          <div><b>KMS:</b> ${d.kms || 'N/A'}</div>
+          <div><b>Combustible:</b> ${d.combustible}</div>
+          <div><b>Recibe:</b> ${d.operador} ${d.ci ? `(${d.ci})` : ''}</div>
+          <div><b>Entrega:</b> ${d.operadorEntrega || 'N/A'} ${d.ciEntrega ? `(${d.ciEntrega})` : ''}</div>
+          <div><b>Estado:</b> ${d.validadoSupervisor ? `<span class="text-brand-green font-bold">Validada</span>` : `<span class="text-amber-600 font-bold">Pendiente</span>`}</div>
+        </div>
+        ${d.observaciones ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs"><b>Observaciones:</b> ${d.observaciones}</div>` : ''}
+        ${d.fotos && d.fotos.length ? `
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-brand-dark">Registro Gráfico (${d.fotos.length} fotos)</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+              ${d.fotos.map((src, i) => `<img src="${src}" alt="Foto ${i + 1}" class="w-full h-28 object-cover rounded-lg border border-slate-200" />`).join('')}
+            </div>
+          </div>
+        ` : ''}
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold text-brand-dark">Lista de Cotejo Completa (${Object.keys(d.items).length} ítems)</p>
+            <div class="flex items-center gap-3 text-[11px] font-bold">
+              <span class="text-brand-green">Buenos: ${d.resumen.B}</span>
+              <span class="text-amber-600">Regulares: ${d.resumen.R}</span>
+              <span class="text-brand-red">Deficientes: ${d.resumen.D}</span>
+              <span class="text-slate-500">N/A: ${d.resumen['N/A'] || 0}</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 bg-slate-50/60 p-3.5 rounded-xl border border-slate-200">${rows}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 text-center">
+            <p class="text-[11px] font-bold text-slate-600 mb-1">Firma Operador Recibe</p>
+            ${d.firmaOperador ? `<img src="${d.firmaOperador}" class="h-20 mx-auto object-contain" />` : `<p class="text-[11px] text-slate-400 py-6">Sin firma</p>`}
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 text-center">
+            <p class="text-[11px] font-bold text-slate-600 mb-1">Firma Operador Entrega</p>
+            ${d.firmaEntrega ? `<img src="${d.firmaEntrega}" class="h-20 mx-auto object-contain" />` : `<p class="text-[11px] text-slate-400 py-6">Sin firma</p>`}
+          </div>
+        </div>
+        <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-brand-dark">Firma de Validación (Supervisor / Coordinador)</p>
+            <button type="button" onclick="clearSignature('sig-supervisor-modal')" class="text-[11px] font-semibold text-brand-red hover:underline">Limpiar</button>
+          </div>
+          ${d.firmaSupervisor
+            ? `<div class="bg-white rounded-lg p-2 border border-slate-200 text-center">
+                <img src="${d.firmaSupervisor}" class="h-20 mx-auto object-contain" />
+                <p class="text-[11px] font-semibold text-brand-green mt-1">Validado por: ${d.supervisorNombre || 'Supervisor'}</p>
+                ${d.observacionesSupervisor ? `<p class="text-xs text-slate-700 mt-2 bg-slate-50 border border-slate-200 rounded-lg p-2 text-left"><b>Observaciones del Supervisor:</b> ${d.observacionesSupervisor}</p>` : ''}
+               </div>`
+            : `<div class="space-y-2">
+                <label for="f-obs-supervisor" class="block text-[11px] font-bold text-slate-700">Observaciones del Supervisor / Admin (opcional)</label>
+                <textarea id="f-obs-supervisor" rows="2" placeholder="Agregue observaciones, comentarios o indicaciones de seguimiento..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-brand-accent outline-none resize-y"></textarea>
+                <div class="border-2 border-dashed border-slate-300 rounded-xl overflow-hidden bg-white">
+                  <canvas id="sig-supervisor-modal" class="signature-canvas w-full h-32 block"></canvas>
+                </div>
+               </div>`
+          }
+        </div>
+      `;
+
+      document.getElementById('detail-save-sig-btn').classList.toggle('hidden', !!d.firmaSupervisor);
+      document.getElementById('detail-pdf-btn').onclick = () => generatePDFReport(d);
+      document.getElementById('detail-whatsapp-btn').onclick = () => sendWhatsAppReport(d);
+      document.getElementById('detail-modal').classList.remove('hidden');
+
+      if (!d.firmaSupervisor) {
+        setTimeout(() => {
+          initSignaturePad('sig-supervisor-modal');
+          resizeCanvas('sig-supervisor-modal');
+        }, 50);
+      }
+    }
+
+    function saveSupervisorValidation() {
+      if (!currentDetailId) return;
+      const pad = signaturePads['sig-supervisor-modal'];
+      if (!pad || !pad.hasInk()) {
+        showToast('Debe firmar para validar la inspección.', 'warn');
+        return;
+      }
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
+      const idx = history.findIndex(h => h.id === currentDetailId);
+      if (idx === -1) return;
+
+      history[idx].firmaSupervisor = pad.canvas.toDataURL('image/png');
+      history[idx].supervisorNombre = currentUser.name;
+      history[idx].validadoSupervisor = true;
+      const obsSupEl = document.getElementById('f-obs-supervisor');
+      history[idx].observacionesSupervisor = obsSupEl ? obsSupEl.value.trim() : '';
+      safeSetItem(LS_HISTORY, JSON.stringify(history));
+
+      renderHistory();
+      showToast('Inspección validada con su firma.', 'success');
+      openDetailModal(currentDetailId);
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+      currentDetailId = null;
+    }
+
+    function generatePDFReport(d) {
+      if (!currentUser || (currentUser.role !== 'Supervisor' && currentUser.role !== 'Admin')) {
+        showToast('Solo el Supervisor o Admin puede descargar el informe PDF.', 'error');
+        return;
+      }
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Permita las ventanas emergentes para ver o descargar el PDF.', 'warn');
+        return;
+      }
+      const rows = Object.entries(d.items || {}).map(([item, st], idx) => {
+        const color = st === 'B' ? '#0b7a1e' : (st === 'R' ? '#d97706' : (st === 'D' ? '#991b1b' : '#64748b'));
+        return `
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:4px 8px; font-size:11px;">${idx + 1}. ${item}</td>
+            <td style="border:1px solid #cbd5e1; padding:4px 8px; font-size:11px; text-align:center; font-weight:bold; color:${color};">${st}</td>
+          </tr>`;
+      }).join('');
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Inspección ${d.tipo} ${d.placa} - ${d.fecha}</title>
+        </head>
+        <body style="font-family: Arial, sans-serif; color:#1e293b; padding:18px;">
+          <div style="background:#00338d; color:#fff; padding:12px 16px; border-radius:6px; margin-bottom:14px;">
+            <h2 style="margin:0; font-size:16px;">INSULARMED — INFORME DE INSPECCIÓN DE VEHÍCULO</h2>
+            <p style="margin:4px 0 0; font-size:11px;">Tipo: ${d.tipo} | Fecha: ${d.fecha}</p>
+          </div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:11px;">
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Vehículo:</b> ${d.vehiculo}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Placa:</b> ${d.placa}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Color:</b> ${d.color || 'N/A'}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Modelo:</b> ${d.modelo || 'N/A'}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>KMS:</b> ${d.kms || 'N/A'}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Combustible:</b> ${d.combustible}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;" colspan="2"><b>Operador Recibe:</b> ${d.operador} ${d.ci ? `(${d.ci})` : ''}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Estado:</b> ${d.validadoSupervisor ? 'Validada' : 'Pendiente'}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;" colspan="3"><b>Operador Entrega:</b> ${d.operadorEntrega || 'N/A'} ${d.ciEntrega ? `(${d.ciEntrega})` : ''}</td>
+            </tr>
+          </table>
+          <div style="background:#f1f5f9; padding:8px 12px; border-radius:4px; margin-bottom:12px; font-size:11px; font-weight:bold;">
+            Buenos (B): ${d.resumen.B} | Regulares (R): ${d.resumen.R} | Deficientes (D): ${d.resumen.D} | N/A: ${d.resumen['N/A'] || 0}
+          </div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+            <thead>
+              <tr style="background:#e2e8f0;">
+                <th style="border:1px solid #cbd5e1; padding:5px 8px; text-align:left; font-size:11px;">Ítem Evaluado</th>
+                <th style="border:1px solid #cbd5e1; padding:5px 8px; text-align:center; font-size:11px; width:70px;">Estado</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          ${d.observaciones ? `<div style="border:1px solid #cbd5e1; padding:8px; margin-bottom:12px; font-size:11px;"><b>Observaciones del Operador:</b> ${d.observaciones}</div>` : ''}
+          ${d.observacionesSupervisor ? `<div style="border:1px solid #93c5fd; background:#eff6ff; padding:8px; margin-bottom:12px; font-size:11px;"><b>Observaciones del Supervisor / Admin:</b> ${d.observacionesSupervisor}</div>` : ''}
+          <table style="width:100%; border-collapse:collapse; margin-top:16px; text-align:center; font-size:10px;">
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:8px; width:33%;">
+                ${d.firmaOperador ? `<img src="${d.firmaOperador}" style="height:55px;" />` : '<div style="height:55px; color:#94a3b8;">Sin firma</div>'}
+                <div style="border-top:1px solid #94a3b8; margin-top:6px; padding-top:4px;"><b>Firma Operador Recibe</b><br/>${d.operador}</div>
+              </td>
+              <td style="border:1px solid #cbd5e1; padding:8px; width:33%;">
+                ${d.firmaEntrega ? `<img src="${d.firmaEntrega}" style="height:55px;" />` : '<div style="height:55px; color:#94a3b8;">Sin firma</div>'}
+                <div style="border-top:1px solid #94a3b8; margin-top:6px; padding-top:4px;"><b>Firma Operador Entrega</b><br/>${d.operadorEntrega || ''}</div>
+              </td>
+              <td style="border:1px solid #cbd5e1; padding:8px; width:33%;">
+                ${d.firmaSupervisor ? `<img src="${d.firmaSupervisor}" style="height:55px;" />` : '<div style="height:55px; color:#94a3b8;">Pendiente</div>'}
+                <div style="border-top:1px solid #94a3b8; margin-top:6px; padding-top:4px;"><b>Validación Supervisor</b><br/>${d.supervisorNombre || ''}</div>
+              </td>
+            </tr>
+          </table>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    function whatsappById(id) {
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
+      const d = history.find(h => h.id === id);
+      if (d) sendWhatsAppReport(d);
+    }
+
+    // ---------- ADMIN: GOOGLE SHEETS, CSV Y RESETEO ----------
+    function saveSheetsUrl() {
+      const url = document.getElementById('sheets-url').value.trim();
+      safeSetItem(LS_SHEETS_URL, url);
+      updateSheetsStatus(url);
+      showToast(url ? 'URL de Google Sheets guardada.' : 'Enlace eliminado.', 'success');
+    }
+
+    function updateSheetsStatus(url) {
+      const el = document.getElementById('sheets-status');
+      el.textContent = url ? 'Conectado y listo para sincronizar' : 'No configurado';
+      el.className = url ? 'text-xs font-semibold text-brand-green' : 'text-xs text-slate-500';
+    }
+
+    function exportCSV() {
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
+      if (!history.length) {
+        showToast('No hay datos para exportar.', 'warn');
+        return;
+      }
+      const headers = ['Fecha', 'Tipo', 'Vehículo', 'Placa', 'KMS', 'Operador Recibe', 'Operador Entrega', 'Combustible', 'Buenos', 'Regulares', 'Deficientes', 'N/A', 'Observaciones'];
+      const rows = history.map(d => [
+        d.fecha, d.tipo, d.vehiculo, d.placa, d.kms, d.operador, d.operadorEntrega || '', d.combustible,
+        d.resumen.B, d.resumen.R, d.resumen.D, d.resumen['N/A'] || 0, `"${(d.observaciones || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `inspecciones_insularmed_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+    function confirmResetApp() {
+      safeRemoveItem(LS_HISTORY);
+      safeRemoveItem(LS_SHEETS_URL);
+      document.getElementById('sheets-url').value = '';
+      updateSheetsStatus('');
+      renderHistory();
+      closeResetModal();
+      showToast('Aplicación reseteada correctamente.', 'success');
+    }
+
+    // ---------- TOASTS ----------
+    function showToast(msg, type = 'success') {
+      const colors = {
+        success: 'bg-brand-green text-white',
+        error: 'bg-brand-red text-white',
+        warn: 'bg-brand-gold text-slate-900'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold ${colors[type] || colors.success}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+  </script>
+</body>
+</html>
