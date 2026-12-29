@@ -82,7 +82,7 @@
       <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
         <div>
           <label for="login-user" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Usuario</label>
-          <input id="login-user" type="text" required autocomplete="username" placeholder="Ej. operador o admin"
+          <input id="login-user" type="text" required autocomplete="username" placeholder="Ingrese su usuario"
             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent focus:border-brand-accent outline-none transition" />
         </div>
         <div>
@@ -148,7 +148,7 @@
           </button>
           <button id="tab-btn-admin" onclick="switchTab('admin')"
             class="hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-blue-100 hover:text-white whitespace-nowrap transition">
-            ⚙️ Admin & Sheets
+            ⚙️ Admin &amp; Sheets
           </button>
         </div>
       </nav>
@@ -189,13 +189,15 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label for="f-vehiculo" class="block text-xs font-bold text-slate-600 mb-1">Vehículo / Unidad *</label>
-              <input id="f-vehiculo" type="text" placeholder="Ej. Unidad 04"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
-            </div>
-            <div>
-              <label for="f-color" class="block text-xs font-bold text-slate-600 mb-1">Color</label>
-              <input id="f-color" type="text" placeholder="Ej. Blanco"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+              <select id="f-vehiculo"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-accent outline-none">
+                <option value="">Seleccione unidad...</option>
+                <option value="Ambulancia Azul">Ambulancia Azul</option>
+                <option value="Ambulancia Verde">Ambulancia Verde</option>
+                <option value="Ambulancia Amarilla">Ambulancia Amarilla</option>
+                <option value="Unidad de Avance Santa Fe">Unidad de Avance Santa Fe</option>
+                <option value="Unidad de Avance Cherry">Unidad de Avance Cherry</option>
+              </select>
             </div>
             <div>
               <label for="f-placa" class="block text-xs font-bold text-slate-600 mb-1">Placa *</label>
@@ -204,32 +206,35 @@
             </div>
             <div>
               <label for="f-kms" class="block text-xs font-bold text-slate-600 mb-1">Kilometraje (KMS)</label>
-              <input id="f-kms" type="number" placeholder="Ej. 45200"
+              <input id="f-kms" type="number" min="0" placeholder="Ej. 45200"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
             </div>
-
-            <div>
-              <label for="f-operador" class="block text-xs font-bold text-slate-600 mb-1">Operador *</label>
-              <input id="f-operador" type="text" oninput="syncOperatorInfo()" placeholder="Nombre del operador"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:ring-2 focus:ring-brand-accent outline-none" />
-            </div>
-            <div>
-              <label for="f-ci" class="block text-xs font-bold text-slate-600 mb-1">C.I. Operador</label>
-              <input id="f-ci" type="text" oninput="syncOperatorInfo()" placeholder="Ej. V-12345678"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
-            </div>
-            <div>
-              <label for="f-modelo" class="block text-xs font-bold text-slate-600 mb-1">Modelo / Año</label>
-              <input id="f-modelo" type="text" placeholder="Ej. Toyota Hiace 2022"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
-            </div>
-
             <div>
               <label for="f-fecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
               <input id="f-fecha" type="date"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
             </div>
-            <div class="sm:col-span-2 lg:col-span-3">
+            <div>
+              <label for="f-operador" class="block text-xs font-bold text-slate-600 mb-1">Operador que Recibe *</label>
+              <input id="f-operador" type="text" oninput="syncOperatorInfo()" placeholder="Nombre del operador que recibe"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div>
+              <label for="f-ci" class="block text-xs font-bold text-slate-600 mb-1">C.I. Operador que Recibe</label>
+              <input id="f-ci" type="text" oninput="syncOperatorInfo()" placeholder="Ej. V-12345678"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div>
+              <label for="f-operador-entrega" class="block text-xs font-bold text-slate-600 mb-1">Operador que Entrega *</label>
+              <input id="f-operador-entrega" type="text" oninput="syncOperatorInfo()" placeholder="Nombre de quien entrega"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div>
+              <label for="f-ci-entrega" class="block text-xs font-bold text-slate-600 mb-1">C.I. Operador que Entrega</label>
+              <input id="f-ci-entrega" type="text" oninput="syncOperatorInfo()" placeholder="Ej. V-87654321"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-accent outline-none" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4">
               <label class="block text-xs font-bold text-slate-600 mb-1">Nivel de Combustible</label>
               <div class="grid grid-cols-5 gap-2">
                 <button type="button" onclick="setFuel('E')" data-fuel="E" class="fuel-btn py-2 rounded-xl border border-slate-300 text-xs font-bold transition">E</button>
@@ -300,13 +305,13 @@
           <p id="photos-empty-hint" class="text-xs text-slate-400">No hay fotos adjuntas todavía.</p>
         </div>
 
-        <!-- FIRMAS TÁCTILES -->
+        <!-- FIRMAS TÁCTILES (ENTREGA Y RECEPCIÓN) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Firma Operador -->
+          <!-- Firma Operador que Recibe -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <h4 class="text-sm font-bold text-brand-dark">Firma del Operador</h4>
+                <h4 class="text-sm font-bold text-brand-dark">Firma Operador que Recibe</h4>
                 <p id="sig-operador-label" class="text-xs font-semibold text-brand-accent">Nombre del Operador</p>
               </div>
               <button type="button" onclick="clearSignature('sig-operador')" class="text-xs font-semibold text-brand-red hover:underline">Limpiar</button>
@@ -316,17 +321,17 @@
             </div>
           </div>
 
-          <!-- Firma Supervisor -->
+          <!-- Firma Operador que Entrega -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <h4 class="text-sm font-bold text-brand-dark">Firma del Supervisor / Recibido</h4>
-                <p class="text-xs text-slate-500">Validación de entrega / recepción</p>
+                <h4 class="text-sm font-bold text-brand-dark">Firma Operador que Entrega</h4>
+                <p id="sig-entrega-label" class="text-xs font-semibold text-brand-accent">Nombre de quien entrega</p>
               </div>
-              <button type="button" onclick="clearSignature('sig-supervisor')" class="text-xs font-semibold text-brand-red hover:underline">Limpiar</button>
+              <button type="button" onclick="clearSignature('sig-entrega')" class="text-xs font-semibold text-brand-red hover:underline">Limpiar</button>
             </div>
             <div class="border-2 border-dashed border-slate-300 rounded-xl overflow-hidden bg-slate-50">
-              <canvas id="sig-supervisor" class="signature-canvas w-full h-36 block"></canvas>
+              <canvas id="sig-entrega" class="signature-canvas w-full h-36 block"></canvas>
             </div>
           </div>
         </div>
@@ -336,10 +341,6 @@
           <button type="button" onclick="saveInspection()"
             class="flex-1 py-3.5 px-6 rounded-2xl bg-brand-dark hover:bg-brand-accent text-white font-bold text-sm shadow-lg shadow-brand-dark/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
             💾 Guardar Inspección
-          </button>
-          <button type="button" onclick="sendWhatsAppReport()"
-            class="flex-1 py-3.5 px-6 rounded-2xl bg-brand-green hover:bg-green-700 text-white font-bold text-sm shadow-lg shadow-green-700/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
-            📲 Enviar Informe por WhatsApp
           </button>
           <button type="button" onclick="resetForm()"
             class="py-3.5 px-6 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
@@ -414,16 +415,18 @@
     </main>
   </div>
 
-  <!-- MODAL: DETALLE DE INSPECCIÓN -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="px-5 py-4 bg-brand-dark text-white flex items-center justify-between">
+  <!-- MODAL: DETALLE DE INSPECCIÓN (SOLO SUPERVISOR / ADMIN) -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
+      <div class="px-5 py-4 bg-brand-dark text-white flex items-center justify-between shrink-0">
         <h3 id="detail-modal-title" class="font-bold text-sm sm:text-base">Detalle de Inspección</h3>
         <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold">✕</button>
       </div>
-      <div id="detail-modal-body" class="p-5 space-y-4 overflow-y-auto text-sm"></div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-        <button id="detail-whatsapp-btn" type="button" class="px-4 py-2 rounded-xl bg-brand-green text-white text-xs font-bold">Enviar por WhatsApp</button>
+      <div id="detail-modal-body" class="p-4 sm:p-6 space-y-5 overflow-y-auto text-sm flex-1"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2 shrink-0">
+        <button id="detail-save-sig-btn" type="button" onclick="saveSupervisorValidation()" class="px-4 py-2 rounded-xl bg-brand-dark hover:bg-brand-accent text-white text-xs font-bold">✍️ Validar con Firma</button>
+        <button id="detail-pdf-btn" type="button" class="px-4 py-2 rounded-xl bg-brand-red hover:bg-red-800 text-white text-xs font-bold">📄 Ver / Descargar PDF</button>
+        <button id="detail-whatsapp-btn" type="button" class="px-4 py-2 rounded-xl bg-brand-green hover:bg-green-700 text-white text-xs font-bold">📲 Enviar por WhatsApp</button>
         <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cerrar</button>
       </div>
     </div>
@@ -478,16 +481,55 @@
       'Botiquín / Maletero', 'Orden y Limpieza'
     ];
 
-    // ---------- CONTROL DE ACCESO (USUARIOS) ----------
+    const UNITS_BY_TYPE = {
+      Ambulancia: [
+        'Ambulancia Azul',
+        'Ambulancia Verde',
+        'Ambulancia Amarilla',
+        'Unidad de Avance Santa Fe',
+        'Unidad de Avance Cherry'
+      ],
+      Moto: [
+        'Moto GS',
+        'Moto TX'
+      ]
+    };
+
+    // ---------- CONTROL DE ACCESO (USUARIOS Y ROLES) ----------
     const USERS = {
-      admin: { pass: 'insularmed2026', role: 'Admin', name: 'Administrador Insularmed' },
-      operador: { pass: '1234', role: 'Operador', name: 'Operador de Turno' }
+      admin: { pass: 'insularmed2026', name: 'Administrador', role: 'Admin' },
+      supervisor: { pass: 'super2026', name: 'Supervisor', role: 'Supervisor' },
+      operador: { pass: '1234', name: 'Operador', role: 'Operador' }
     };
 
     // ---------- CLAVES DE ALMACENAMIENTO LOCAL ----------
     const LS_SESSION = 'insularmed_session';
     const LS_HISTORY = 'insularmed_history';
     const LS_SHEETS_URL = 'insularmed_sheets_url';
+
+    // Almacenamiento seguro (funciona incluso en vistas previas sin localStorage)
+    const memoryStore = {};
+    function safeGetItem(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+      }
+    }
+    function safeSetItem(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {
+        memoryStore[key] = String(val);
+      }
+    }
+    function safeRemoveItem(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {
+        delete memoryStore[key];
+      }
+    }
 
     // ---------- ESTADO GLOBAL ----------
     let currentUser = null;
@@ -496,38 +538,49 @@
     let currentStates = {};
     let currentPhotos = [];
     let historyFilter = 'Todas';
+    let currentDetailId = null;
     let deferredPrompt = null;
     const signaturePads = {};
 
     // ---------- INICIALIZACIÓN ----------
     window.addEventListener('load', () => {
-      initPWAManifest();
-      document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+      try {
+        initPWAManifest();
+      } catch (e) {
+        console.warn('Manifest omitido:', e);
+      }
+
+      const fechaEl = document.getElementById('f-fecha');
+      if (fechaEl) fechaEl.value = new Date().toISOString().split('T')[0];
 
       // Verificar sesión previa
-      const savedSession = localStorage.getItem(LS_SESSION);
+      const savedSession = safeGetItem(LS_SESSION);
       if (savedSession) {
         try {
           currentUser = JSON.parse(savedSession);
           enterApp();
         } catch (err) {
-          localStorage.removeItem(LS_SESSION);
+          safeRemoveItem(LS_SESSION);
         }
       }
 
       // Cargar URL de Google Sheets si existe
-      const savedUrl = localStorage.getItem(LS_SHEETS_URL) || '';
-      document.getElementById('sheets-url').value = savedUrl;
+      const savedUrl = safeGetItem(LS_SHEETS_URL) || '';
+      const sheetsEl = document.getElementById('sheets-url');
+      if (sheetsEl) sheetsEl.value = savedUrl;
       updateSheetsStatus(savedUrl);
 
       renderChecklist();
       renderHistory();
+      updateVehicleOptions();
       initSignaturePad('sig-operador');
-      initSignaturePad('sig-supervisor');
+      initSignaturePad('sig-entrega');
     });
 
     // ---------- PWA (INSTALABLE) ----------
     function initPWAManifest() {
+      const link = document.getElementById('pwa-manifest');
+      if (!link || !window.Blob || !window.URL || !URL.createObjectURL) return;
       const manifest = {
         name: 'Inspección de Vehículos - Insularmed',
         short_name: 'Insularmed',
@@ -538,7 +591,7 @@
         icons: [{ src: 'logo_insularmed.png', sizes: '192x192', type: 'image/png' }]
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+      link.href = URL.createObjectURL(blob);
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -557,6 +610,22 @@
     }
 
     // ---------- AUTENTICACIÓN ----------
+    function syncOperatorInfo() {
+      const op = (document.getElementById('f-operador')?.value || '').trim();
+      const ci = (document.getElementById('f-ci')?.value || '').trim();
+      const opLabel = document.getElementById('sig-operador-label');
+      if (opLabel) {
+        opLabel.textContent = op ? (ci ? `${op} (${ci})` : op) : 'Nombre del Operador';
+      }
+
+      const ent = (document.getElementById('f-operador-entrega')?.value || '').trim();
+      const ciEnt = (document.getElementById('f-ci-entrega')?.value || '').trim();
+      const entLabel = document.getElementById('sig-entrega-label');
+      if (entLabel) {
+        entLabel.textContent = ent ? (ciEnt ? `${ent} (${ciEnt})` : ent) : 'Nombre de quien entrega';
+      }
+    }
+
     function handleLogin(e) {
       e.preventDefault();
       const user = document.getElementById('login-user').value.trim().toLowerCase();
@@ -565,7 +634,7 @@
 
       if (USERS[user] && USERS[user].pass === pass) {
         currentUser = { username: user, name: USERS[user].name, role: USERS[user].role };
-        localStorage.setItem(LS_SESSION, JSON.stringify(currentUser));
+        safeSetItem(LS_SESSION, JSON.stringify(currentUser));
         errEl.classList.add('hidden');
         enterApp();
         showToast(`Bienvenido, ${currentUser.name}`, 'success');
@@ -596,30 +665,31 @@
       // Redimensionar canvas de firmas al hacerse visibles
       setTimeout(() => {
         resizeCanvas('sig-operador');
-        resizeCanvas('sig-supervisor');
+        resizeCanvas('sig-entrega');
       }, 100);
+
+      // Si es Supervisor, llevarlo directamente al Historial para revisar y firmar
+      if (currentUser.role === 'Supervisor') {
+        switchTab('history');
+      } else {
+        switchTab('form');
+      }
     }
 
     function logout() {
-      localStorage.removeItem(LS_SESSION);
       currentUser = null;
+      safeRemoveItem(LS_SESSION);
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
-      document.getElementById('login-form').reset();
-      switchTab('form');
+      document.getElementById('login-pass').value = '';
+      showToast('Sesión cerrada.', 'success');
     }
 
-    function syncOperatorInfo() {
-      const name = document.getElementById('f-operador').value.trim() || 'Nombre del Operador';
-      const ci = document.getElementById('f-ci').value.trim();
-      document.getElementById('sig-operador-label').textContent = ci ? `${name} • C.I: ${ci}` : name;
-    }
-
-    // ---------- NAVEGACIÓN ----------
     function switchTab(tab) {
       ['form', 'history', 'admin'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const sec = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`tab-btn-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
         if (btn) {
           btn.classList.toggle('border-brand-gold', t === tab);
           btn.classList.toggle('text-white', t === tab);
@@ -628,9 +698,22 @@
         }
       });
       if (tab === 'history') renderHistory();
+      if (tab === 'form') {
+        setTimeout(() => {
+          resizeCanvas('sig-operador');
+          resizeCanvas('sig-entrega');
+        }, 50);
+      }
     }
 
-    // ---------- TIPO DE VEHÍCULO & COMBUSTIBLE ----------
+    function updateVehicleOptions() {
+      const sel = document.getElementById('f-vehiculo');
+      if (!sel) return;
+      const units = UNITS_BY_TYPE[currentVehicleType] || [];
+      sel.innerHTML = `<option value="">Seleccione unidad...</option>` +
+        units.map(u => `<option value="${u}">${u}</option>`).join('');
+    }
+
     function selectVehicleType(type) {
       currentVehicleType = type;
       currentStates = {};
@@ -647,6 +730,7 @@
 
       document.getElementById('badge-vehicle-type').textContent = type;
       document.getElementById('checklist-vehicle-label').textContent = type;
+      updateVehicleOptions();
       renderChecklist();
     }
 
@@ -656,11 +740,10 @@
         const active = btn.dataset.fuel === level;
         btn.className = active
           ? 'fuel-btn py-2 rounded-xl border border-brand-dark bg-brand-dark text-white text-xs font-bold transition'
-          : 'fuel-btn py-2 rounded-xl border border-slate-300 text-xs font-bold transition hover:bg-slate-50';
+          : 'fuel-btn py-2 rounded-xl border border-slate-300 text-xs font-bold transition';
       });
     }
 
-    // ---------- CHECKLIST ----------
     function getActiveItems() {
       return currentVehicleType === 'Ambulancia' ? ITEMS_AMBULANCIA : ITEMS_MOTO;
     }
@@ -669,31 +752,26 @@
       const items = getActiveItems();
       const container = document.getElementById('checklist-container');
       container.innerHTML = items.map((item, idx) => {
-        const val = currentStates[item] || '';
-        const btnClass = (code, activeBg) =>
-          val === code
-            ? `${activeBg} text-white border-transparent shadow-sm`
-            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100';
-
+        const st = currentStates[item] || '';
+        const btnClass = (val, activeClasses) =>
+          `px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${st === val ? activeClasses : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'}`;
         return `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
-            <span class="text-xs sm:text-sm font-medium text-slate-800 leading-tight">
-              <span class="text-[11px] font-bold text-slate-400 mr-1">${idx + 1}.</span>${item}
-            </span>
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-semibold text-slate-800 leading-snug"><span class="text-slate-400 mr-1">${idx + 1}.</span>${item}</span>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="setItemState(${idx}, 'B')" class="w-8 h-9 rounded-lg border text-xs font-extrabold transition ${btnClass('B', 'bg-brand-green')}">B</button>
-              <button type="button" onclick="setItemState(${idx}, 'R')" class="w-8 h-9 rounded-lg border text-xs font-extrabold transition ${btnClass('R', 'bg-brand-gold')}">R</button>
-              <button type="button" onclick="setItemState(${idx}, 'D')" class="w-8 h-9 rounded-lg border text-xs font-extrabold transition ${btnClass('D', 'bg-brand-red')}">D</button>
-              <button type="button" onclick="setItemState(${idx}, 'N/A')" class="px-2 h-9 rounded-lg border text-[10px] font-extrabold transition ${btnClass('N/A', 'bg-slate-600')}">N/A</button>
+              <button type="button" onclick="setItemState(${idx}, 'B')" class="${btnClass('B', 'bg-brand-green border-brand-green text-white')}">B</button>
+              <button type="button" onclick="setItemState(${idx}, 'R')" class="${btnClass('R', 'bg-amber-500 border-amber-500 text-white')}">R</button>
+              <button type="button" onclick="setItemState(${idx}, 'D')" class="${btnClass('D', 'bg-brand-red border-brand-red text-white')}">D</button>
+              <button type="button" onclick="setItemState(${idx}, 'N/A')" class="${btnClass('N/A', 'bg-slate-600 border-slate-600 text-white')}">N/A</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
       updateProgress();
     }
 
     function setItemState(idx, state) {
       const item = getActiveItems()[idx];
+      if (!item) return;
       currentStates[item] = state;
       renderChecklist();
     }
@@ -701,7 +779,7 @@
     function markAllGood() {
       getActiveItems().forEach(item => { currentStates[item] = 'B'; });
       renderChecklist();
-      showToast('Todos los ítems marcados como Buenos (B).', 'success');
+      showToast('Todos los ítems marcados como Bueno.', 'success');
     }
 
     function updateProgress() {
@@ -712,94 +790,26 @@
       document.getElementById('progress-text').textContent = `${done} / ${items.length} evaluados`;
     }
 
-    // ---------- FIRMAS TÁCTILES ----------
-    function resizeCanvas(id) {
-      const canvas = document.getElementById(id);
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-    }
-
-    function initSignaturePad(canvasId) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      let drawing = false;
-      let hasInk = false;
-
-      const getPos = (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const touch = e.touches ? e.touches[0] : e;
-        return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
-      };
-
-      const start = (e) => {
-        e.preventDefault();
-        drawing = true;
-        hasInk = true;
-        const pos = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-      };
-
-      const move = (e) => {
-        if (!drawing) return;
-        e.preventDefault();
-        const pos = getPos(e);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.strokeStyle = '#00338d';
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-      };
-
-      const end = () => { drawing = false; };
-
-      canvas.addEventListener('mousedown', start);
-      canvas.addEventListener('mousemove', move);
-      window.addEventListener('mouseup', end);
-      canvas.addEventListener('touchstart', start, { passive: false });
-      canvas.addEventListener('touchmove', move, { passive: false });
-      canvas.addEventListener('touchend', end);
-
-      signaturePads[canvasId] = {
-        canvas, ctx,
-        hasInk: () => hasInk,
-        resetInk: () => { hasInk = false; }
-      };
-    }
-
-    function clearSignature(canvasId) {
-      const pad = signaturePads[canvasId];
-      if (!pad) return;
-      pad.ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
-      pad.resetInk();
-    }
-
     // ---------- REGISTRO GRÁFICO (FOTOS) ----------
     function handlePhotoInput(e) {
       const files = Array.from(e.target.files || []);
-      if (!files.length) return;
+      e.target.value = '';
       const remaining = 6 - currentPhotos.length;
       if (remaining <= 0) {
         showToast('Máximo 6 fotos por inspección.', 'warn');
-        e.target.value = '';
         return;
       }
-      const toProcess = files.slice(0, remaining);
-      toProcess.forEach(file => {
+      files.slice(0, remaining).forEach(file => {
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = ev => {
           const img = new Image();
           img.onload = () => {
+            const canvas = document.createElement('canvas');
             const maxW = 800;
             const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             currentPhotos.push(canvas.toDataURL('image/jpeg', 0.65));
             renderPhotosPreview();
           };
@@ -807,101 +817,167 @@
         };
         reader.readAsDataURL(file);
       });
-      if (files.length > remaining) {
-        showToast(`Solo se agregaron ${remaining} foto(s) (máximo 6).`, 'warn');
-      }
-      e.target.value = '';
-    }
-
-    function removePhoto(idx) {
-      currentPhotos.splice(idx, 1);
-      renderPhotosPreview();
     }
 
     function renderPhotosPreview() {
       const container = document.getElementById('photos-preview');
       const hint = document.getElementById('photos-empty-hint');
-      if (!container) return;
-      if (currentPhotos.length === 0) {
-        container.innerHTML = '';
-        if (hint) hint.classList.remove('hidden');
-        return;
-      }
-      if (hint) hint.classList.add('hidden');
-      container.innerHTML = currentPhotos.map((src, idx) => `
-        <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group">
-          <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
-          <button type="button" onclick="removePhoto(${idx})" title="Eliminar foto"
-            class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-700">✕</button>
+      hint.classList.toggle('hidden', currentPhotos.length > 0);
+      container.innerHTML = currentPhotos.map((src, i) => `
+        <div class="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+          <img src="${src}" alt="Foto ${i + 1}" class="w-full h-20 object-cover" />
+          <button type="button" onclick="removePhoto(${i})"
+            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-brand-red text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button>
         </div>
       `).join('');
     }
 
-    // ---------- GUARDADO, WHATSAPP Y GOOGLE SHEETS ----------
+    function removePhoto(index) {
+      currentPhotos.splice(index, 1);
+      renderPhotosPreview();
+    }
+
+    // ---------- FIRMAS TÁCTILES ----------
+    function initSignaturePad(id) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      let ink = false;
+
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      };
+
+      const start = e => {
+        e.preventDefault();
+        drawing = true;
+        ink = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+
+      const move = e => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const end = () => { drawing = false; };
+
+      canvas.onmousedown = start;
+      canvas.onmousemove = move;
+      canvas.onmouseup = end;
+      canvas.onmouseleave = end;
+      canvas.ontouchstart = start;
+      canvas.ontouchmove = move;
+      canvas.ontouchend = end;
+
+      signaturePads[id] = {
+        canvas,
+        ctx,
+        hasInk: () => ink,
+        clear: () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ink = false;
+        }
+      };
+      resizeCanvas(id);
+    }
+
+    function resizeCanvas(id) {
+      const pad = signaturePads[id];
+      if (!pad) return;
+      const rect = pad.canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const ratio = window.devicePixelRatio || 1;
+      pad.canvas.width = rect.width * ratio;
+      pad.canvas.height = rect.height * ratio;
+      pad.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function clearSignature(id) {
+      if (signaturePads[id]) signaturePads[id].clear();
+    }
+
+    // ---------- GUARDADO DE INSPECCIÓN ----------
     function collectFormData() {
-      const vehiculo = document.getElementById('f-vehiculo').value.trim();
-      const placa = document.getElementById('f-placa').value.trim().toUpperCase();
-      const operador = document.getElementById('f-operador').value.trim();
-
-      if (!vehiculo || !placa || !operador) {
-        showToast('Complete Vehículo, Placa y Operador antes de continuar.', 'error');
-        return null;
-      }
-
       const items = getActiveItems();
-      const summary = { B: 0, R: 0, D: 0, 'N/A': 0 };
-      const detalle = {};
+      const resumen = { B: 0, R: 0, D: 0, 'N/A': 0 };
+      const itemMap = {};
       items.forEach(item => {
         const st = currentStates[item] || 'N/A';
-        detalle[item] = st;
-        if (summary[st] !== undefined) summary[st]++;
+        itemMap[item] = st;
+        resumen[st] = (resumen[st] || 0) + 1;
       });
+
+      const padOp = signaturePads['sig-operador'];
+      const padEnt = signaturePads['sig-entrega'];
 
       return {
         id: Date.now(),
         tipo: currentVehicleType,
-        vehiculo,
-        color: document.getElementById('f-color').value.trim(),
-        placa,
+        vehiculo: document.getElementById('f-vehiculo').value.trim(),
+        color: '',
+        placa: document.getElementById('f-placa').value.trim().toUpperCase(),
         kms: document.getElementById('f-kms').value.trim(),
-        operador,
+        operador: document.getElementById('f-operador').value.trim(),
         ci: document.getElementById('f-ci').value.trim(),
-        modelo: document.getElementById('f-modelo').value.trim(),
+        operadorEntrega: document.getElementById('f-operador-entrega').value.trim(),
+        ciEntrega: document.getElementById('f-ci-entrega').value.trim(),
+        modelo: '',
         fecha: document.getElementById('f-fecha').value,
         combustible: currentFuel,
         observaciones: document.getElementById('f-observaciones').value.trim(),
+        items: itemMap,
+        resumen,
         fotos: [...currentPhotos],
-        firmaOperador: signaturePads['sig-operador']?.hasInk() ? signaturePads['sig-operador'].canvas.toDataURL('image/png') : null,
-        firmaSupervisor: signaturePads['sig-supervisor']?.hasInk() ? signaturePads['sig-supervisor'].canvas.toDataURL('image/png') : null,
-        resumen: summary,
-        items: detalle
+        firmaOperador: padOp && padOp.hasInk() ? padOp.canvas.toDataURL('image/png') : '',
+        firmaEntrega: padEnt && padEnt.hasInk() ? padEnt.canvas.toDataURL('image/png') : '',
+        validadoSupervisor: false,
+        supervisorNombre: '',
+        firmaSupervisor: '',
+        observacionesSupervisor: ''
       };
     }
 
-    function saveInspection() {
+    async function saveInspection() {
       const data = collectFormData();
-      if (!data) return;
+      if (!data.vehiculo || !data.placa || !data.operador || !data.operadorEntrega) {
+        showToast('Complete Vehículo, Placa, Operador que Recibe y Operador que Entrega.', 'warn');
+        return;
+      }
 
-      const history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
       history.unshift(data);
-      localStorage.setItem(LS_HISTORY, JSON.stringify(history));
+      safeSetItem(LS_HISTORY, JSON.stringify(history));
       renderHistory();
-      showToast('Inspección guardada en el historial.', 'success');
 
       // Enviar a Google Sheets si está configurado
-      const sheetsUrl = localStorage.getItem(LS_SHEETS_URL);
+      const sheetsUrl = safeGetItem(LS_SHEETS_URL);
       if (sheetsUrl) {
-        fetch(sheetsUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        }).then(() => {
-          showToast('Sincronizado con Google Sheets.', 'success');
-        }).catch(() => {
-          showToast('Guardado local. No se pudo sincronizar con Sheets.', 'warn');
-        });
+        try {
+          await fetch(sheetsUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+        } catch (err) {
+          console.warn('Error enviando a Google Sheets:', err);
+        }
       }
+
+      showToast('Inspección guardada correctamente.', 'success');
+      resetForm();
     }
 
     function buildWhatsAppText(d) {
@@ -915,8 +991,10 @@
       txt += `*Tipo:* ${d.tipo}\n`;
       txt += `*Unidad:* ${d.vehiculo} | *Placa:* ${d.placa}\n`;
       txt += `*Fecha:* ${d.fecha} | *KMS:* ${d.kms || 'N/A'}\n`;
-      txt += `*Operador:* ${d.operador} ${d.ci ? `(${d.ci})` : ''}\n`;
+      txt += `*Operador Recibe:* ${d.operador} ${d.ci ? `(${d.ci})` : ''}\n`;
+      txt += `*Operador Entrega:* ${d.operadorEntrega || 'N/A'} ${d.ciEntrega ? `(${d.ciEntrega})` : ''}\n`;
       txt += `*Combustible:* ${d.combustible}\n`;
+      txt += `*Estado:* ${d.validadoSupervisor ? `✅ Validado por ${d.supervisorNombre}` : '⏳ Pendiente de validación'}\n`;
       txt += `━━━━━━━━━━━━━━━━━━\n`;
       txt += `✅ Buenos: ${d.resumen.B}  ⚠️ Regulares: ${d.resumen.R}  ❌ Deficientes: ${d.resumen.D}  ➖ N/A: ${d.resumen['N/A'] || 0}\n`;
       if (novedades) {
@@ -925,6 +1003,9 @@
       if (d.observaciones) {
         txt += `\n📝 *Observaciones:* ${d.observaciones}\n`;
       }
+      if (d.observacionesSupervisor) {
+        txt += `🛡️ *Obs. Supervisor:* ${d.observacionesSupervisor}\n`;
+      }
       if (d.fotos && d.fotos.length > 0) {
         txt += `📷 *Registro Gráfico:* ${d.fotos.length} foto(s) adjunta(s) en la app.\n`;
       }
@@ -932,14 +1013,17 @@
     }
 
     function sendWhatsAppReport(customData = null) {
-      const data = customData || collectFormData();
-      if (!data) return;
-      const text = encodeURIComponent(buildWhatsAppText(data));
+      if (!currentUser || (currentUser.role !== 'Supervisor' && currentUser.role !== 'Admin')) {
+        showToast('Solo el Supervisor o Admin puede enviar el informe por WhatsApp.', 'error');
+        return;
+      }
+      if (!customData) return;
+      const text = encodeURIComponent(buildWhatsAppText(customData));
       window.open(`https://wa.me/?text=${text}`, '_blank');
     }
 
     function resetForm() {
-      ['f-vehiculo', 'f-color', 'f-placa', 'f-kms', 'f-ci', 'f-modelo', 'f-observaciones'].forEach(id => {
+      ['f-vehiculo', 'f-placa', 'f-kms', 'f-ci', 'f-operador-entrega', 'f-ci-entrega', 'f-observaciones'].forEach(id => {
         document.getElementById(id).value = '';
       });
       document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
@@ -951,7 +1035,7 @@
       renderPhotosPreview();
       renderChecklist();
       clearSignature('sig-operador');
-      clearSignature('sig-supervisor');
+      clearSignature('sig-entrega');
       showToast('Formulario limpiado.', 'success');
     }
 
@@ -968,11 +1052,12 @@
     }
 
     function renderHistory() {
-      const history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
       document.getElementById('history-count').textContent = history.length;
 
       const filtered = historyFilter === 'Todas' ? history : history.filter(h => h.tipo === historyFilter);
       const list = document.getElementById('history-list');
+      const canReview = currentUser && (currentUser.role === 'Supervisor' || currentUser.role === 'Admin');
 
       if (!filtered.length) {
         list.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No hay inspecciones registradas.</div>`;
@@ -983,9 +1068,12 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${d.tipo === 'Ambulancia' ? 'bg-blue-100 text-brand-dark' : 'bg-amber-100 text-amber-800'} mb-1">${d.tipo}</span>
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${d.tipo === 'Ambulancia' ? 'bg-blue-100 text-brand-dark' : 'bg-amber-100 text-amber-800'}">${d.tipo}</span>
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${d.validadoSupervisor ? 'bg-green-100 text-brand-green' : 'bg-slate-100 text-slate-600'}">${d.validadoSupervisor ? 'Validada' : 'Pendiente'}</span>
+              </div>
               <h4 class="font-extrabold text-sm text-slate-900">${d.vehiculo} • ${d.placa}</h4>
-              <p class="text-xs text-slate-500">${d.fecha} — ${d.operador}</p>
+              <p class="text-xs text-slate-500">${d.fecha} — Recibe: ${d.operador}</p>
             </div>
             <div class="text-right text-[11px] font-bold">
               <span class="text-brand-green">B:${d.resumen.B}</span> •
@@ -993,20 +1081,29 @@
               <span class="text-brand-red">D:${d.resumen.D}</span>
             </div>
           </div>
+          ${canReview ? `
           <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-            <button onclick="openDetailModal(${d.id})" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">Ver Detalle</button>
-            <button onclick="whatsappById(${d.id})" class="flex-1 py-2 rounded-xl bg-brand-green hover:bg-green-700 text-xs font-bold text-white">WhatsApp</button>
-          </div>
+            <button onclick="openDetailModal(${d.id})" class="flex-1 py-2 rounded-xl ${d.validadoSupervisor ? 'bg-slate-100 hover:bg-slate-200 text-slate-800' : 'bg-brand-dark hover:bg-brand-accent text-white'} text-xs font-bold transition">${d.validadoSupervisor ? '👁 Ver Inspección' : '✍️ Abrir y Firmar'}</button>
+            <button onclick="whatsappById(${d.id})" class="flex-1 py-2 rounded-xl bg-brand-green hover:bg-green-700 text-xs font-bold text-white transition">📲 WhatsApp</button>
+          </div>` : `
+          <div class="pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-500 text-center">
+            Solo Supervisor / Admin puede abrir, firmar y enviar por WhatsApp
+          </div>`}
         </div>
       `).join('');
     }
 
     function openDetailModal(id) {
-      const history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+      if (!currentUser || (currentUser.role !== 'Supervisor' && currentUser.role !== 'Admin')) {
+        showToast('Acceso restringido: solo Supervisor o Admin.', 'error');
+        return;
+      }
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
       const d = history.find(h => h.id === id);
       if (!d) return;
+      currentDetailId = id;
 
-      document.getElementById('detail-modal-title').textContent = `${d.tipo} — ${d.vehiculo} (${d.placa})`;
+      document.getElementById('detail-modal-title').textContent = `${d.tipo} — ${d.vehiculo} (${d.placa}) [Solo lectura]`;
       const rows = Object.entries(d.items).map(([item, st]) => `
         <div class="flex justify-between py-1.5 border-b border-slate-100 text-xs">
           <span>${item}</span>
@@ -1015,33 +1112,197 @@
       `).join('');
 
       document.getElementById('detail-modal-body').innerHTML = `
-        <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
           <div><b>Fecha:</b> ${d.fecha}</div>
           <div><b>KMS:</b> ${d.kms || 'N/A'}</div>
-          <div><b>Operador:</b> ${d.operador}</div>
           <div><b>Combustible:</b> ${d.combustible}</div>
+          <div><b>Recibe:</b> ${d.operador} ${d.ci ? `(${d.ci})` : ''}</div>
+          <div><b>Entrega:</b> ${d.operadorEntrega || 'N/A'} ${d.ciEntrega ? `(${d.ciEntrega})` : ''}</div>
+          <div><b>Estado:</b> ${d.validadoSupervisor ? `<span class="text-brand-green font-bold">Validada</span>` : `<span class="text-amber-600 font-bold">Pendiente</span>`}</div>
         </div>
         ${d.observaciones ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs"><b>Observaciones:</b> ${d.observaciones}</div>` : ''}
         ${d.fotos && d.fotos.length ? `
           <div class="space-y-1.5">
             <p class="text-xs font-bold text-brand-dark">Registro Gráfico (${d.fotos.length} fotos)</p>
-            <div class="grid grid-cols-3 gap-2">
-              ${d.fotos.map((src, i) => `<img src="${src}" alt="Foto ${i + 1}" class="w-full h-24 object-cover rounded-lg border border-slate-200" />`).join('')}
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+              ${d.fotos.map((src, i) => `<img src="${src}" alt="Foto ${i + 1}" class="w-full h-28 object-cover rounded-lg border border-slate-200" />`).join('')}
             </div>
           </div>
         ` : ''}
-        <div class="max-h-64 overflow-y-auto pr-1">${rows}</div>
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold text-brand-dark">Lista de Cotejo Completa (${Object.keys(d.items).length} ítems)</p>
+            <div class="flex items-center gap-3 text-[11px] font-bold">
+              <span class="text-brand-green">Buenos: ${d.resumen.B}</span>
+              <span class="text-amber-600">Regulares: ${d.resumen.R}</span>
+              <span class="text-brand-red">Deficientes: ${d.resumen.D}</span>
+              <span class="text-slate-500">N/A: ${d.resumen['N/A'] || 0}</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 bg-slate-50/60 p-3.5 rounded-xl border border-slate-200">${rows}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 text-center">
+            <p class="text-[11px] font-bold text-slate-600 mb-1">Firma Operador Recibe</p>
+            ${d.firmaOperador ? `<img src="${d.firmaOperador}" class="h-20 mx-auto object-contain" />` : `<p class="text-[11px] text-slate-400 py-6">Sin firma</p>`}
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 text-center">
+            <p class="text-[11px] font-bold text-slate-600 mb-1">Firma Operador Entrega</p>
+            ${d.firmaEntrega ? `<img src="${d.firmaEntrega}" class="h-20 mx-auto object-contain" />` : `<p class="text-[11px] text-slate-400 py-6">Sin firma</p>`}
+          </div>
+        </div>
+        <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-brand-dark">Firma de Validación (Supervisor / Coordinador)</p>
+            <button type="button" onclick="clearSignature('sig-supervisor-modal')" class="text-[11px] font-semibold text-brand-red hover:underline">Limpiar</button>
+          </div>
+          ${d.firmaSupervisor
+            ? `<div class="bg-white rounded-lg p-2 border border-slate-200 text-center">
+                <img src="${d.firmaSupervisor}" class="h-20 mx-auto object-contain" />
+                <p class="text-[11px] font-semibold text-brand-green mt-1">Validado por: ${d.supervisorNombre || 'Supervisor'}</p>
+                ${d.observacionesSupervisor ? `<p class="text-xs text-slate-700 mt-2 bg-slate-50 border border-slate-200 rounded-lg p-2 text-left"><b>Observaciones del Supervisor:</b> ${d.observacionesSupervisor}</p>` : ''}
+               </div>`
+            : `<div class="space-y-2">
+                <label for="f-obs-supervisor" class="block text-[11px] font-bold text-slate-700">Observaciones del Supervisor / Admin (opcional)</label>
+                <textarea id="f-obs-supervisor" rows="2" placeholder="Agregue observaciones, comentarios o indicaciones de seguimiento..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-brand-accent outline-none resize-y"></textarea>
+                <div class="border-2 border-dashed border-slate-300 rounded-xl overflow-hidden bg-white">
+                  <canvas id="sig-supervisor-modal" class="signature-canvas w-full h-32 block"></canvas>
+                </div>
+               </div>`
+          }
+        </div>
       `;
+
+      document.getElementById('detail-save-sig-btn').classList.toggle('hidden', !!d.firmaSupervisor);
+      document.getElementById('detail-pdf-btn').onclick = () => generatePDFReport(d);
       document.getElementById('detail-whatsapp-btn').onclick = () => sendWhatsAppReport(d);
       document.getElementById('detail-modal').classList.remove('hidden');
+
+      if (!d.firmaSupervisor) {
+        setTimeout(() => {
+          initSignaturePad('sig-supervisor-modal');
+          resizeCanvas('sig-supervisor-modal');
+        }, 50);
+      }
+    }
+
+    function saveSupervisorValidation() {
+      if (!currentDetailId) return;
+      const pad = signaturePads['sig-supervisor-modal'];
+      if (!pad || !pad.hasInk()) {
+        showToast('Debe firmar para validar la inspección.', 'warn');
+        return;
+      }
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
+      const idx = history.findIndex(h => h.id === currentDetailId);
+      if (idx === -1) return;
+
+      history[idx].firmaSupervisor = pad.canvas.toDataURL('image/png');
+      history[idx].supervisorNombre = currentUser.name;
+      history[idx].validadoSupervisor = true;
+      const obsSupEl = document.getElementById('f-obs-supervisor');
+      history[idx].observacionesSupervisor = obsSupEl ? obsSupEl.value.trim() : '';
+      safeSetItem(LS_HISTORY, JSON.stringify(history));
+
+      renderHistory();
+      showToast('Inspección validada con su firma.', 'success');
+      openDetailModal(currentDetailId);
     }
 
     function closeDetailModal() {
       document.getElementById('detail-modal').classList.add('hidden');
+      currentDetailId = null;
+    }
+
+    function generatePDFReport(d) {
+      if (!currentUser || (currentUser.role !== 'Supervisor' && currentUser.role !== 'Admin')) {
+        showToast('Solo el Supervisor o Admin puede descargar el informe PDF.', 'error');
+        return;
+      }
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Permita las ventanas emergentes para ver o descargar el PDF.', 'warn');
+        return;
+      }
+      const rows = Object.entries(d.items || {}).map(([item, st], idx) => {
+        const color = st === 'B' ? '#0b7a1e' : (st === 'R' ? '#d97706' : (st === 'D' ? '#991b1b' : '#64748b'));
+        return `
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:4px 8px; font-size:11px;">${idx + 1}. ${item}</td>
+            <td style="border:1px solid #cbd5e1; padding:4px 8px; font-size:11px; text-align:center; font-weight:bold; color:${color};">${st}</td>
+          </tr>`;
+      }).join('');
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Inspección ${d.tipo} ${d.placa} - ${d.fecha}</title>
+        </head>
+        <body style="font-family: Arial, sans-serif; color:#1e293b; padding:18px;">
+          <div style="background:#00338d; color:#fff; padding:12px 16px; border-radius:6px; margin-bottom:14px;">
+            <h2 style="margin:0; font-size:16px;">INSULARMED — INFORME DE INSPECCIÓN DE VEHÍCULO</h2>
+            <p style="margin:4px 0 0; font-size:11px;">Tipo: ${d.tipo} | Fecha: ${d.fecha}</p>
+          </div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:11px;">
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Vehículo:</b> ${d.vehiculo}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Placa:</b> ${d.placa}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Color:</b> ${d.color || 'N/A'}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Modelo:</b> ${d.modelo || 'N/A'}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>KMS:</b> ${d.kms || 'N/A'}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Combustible:</b> ${d.combustible}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;" colspan="2"><b>Operador Recibe:</b> ${d.operador} ${d.ci ? `(${d.ci})` : ''}</td>
+              <td style="border:1px solid #cbd5e1; padding:6px;"><b>Estado:</b> ${d.validadoSupervisor ? 'Validada' : 'Pendiente'}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:6px;" colspan="3"><b>Operador Entrega:</b> ${d.operadorEntrega || 'N/A'} ${d.ciEntrega ? `(${d.ciEntrega})` : ''}</td>
+            </tr>
+          </table>
+          <div style="background:#f1f5f9; padding:8px 12px; border-radius:4px; margin-bottom:12px; font-size:11px; font-weight:bold;">
+            Buenos (B): ${d.resumen.B} | Regulares (R): ${d.resumen.R} | Deficientes (D): ${d.resumen.D} | N/A: ${d.resumen['N/A'] || 0}
+          </div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+            <thead>
+              <tr style="background:#e2e8f0;">
+                <th style="border:1px solid #cbd5e1; padding:5px 8px; text-align:left; font-size:11px;">Ítem Evaluado</th>
+                <th style="border:1px solid #cbd5e1; padding:5px 8px; text-align:center; font-size:11px; width:70px;">Estado</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          ${d.observaciones ? `<div style="border:1px solid #cbd5e1; padding:8px; margin-bottom:12px; font-size:11px;"><b>Observaciones del Operador:</b> ${d.observaciones}</div>` : ''}
+          ${d.observacionesSupervisor ? `<div style="border:1px solid #93c5fd; background:#eff6ff; padding:8px; margin-bottom:12px; font-size:11px;"><b>Observaciones del Supervisor / Admin:</b> ${d.observacionesSupervisor}</div>` : ''}
+          <table style="width:100%; border-collapse:collapse; margin-top:16px; text-align:center; font-size:10px;">
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:8px; width:33%;">
+                ${d.firmaOperador ? `<img src="${d.firmaOperador}" style="height:55px;" />` : '<div style="height:55px; color:#94a3b8;">Sin firma</div>'}
+                <div style="border-top:1px solid #94a3b8; margin-top:6px; padding-top:4px;"><b>Firma Operador Recibe</b><br/>${d.operador}</div>
+              </td>
+              <td style="border:1px solid #cbd5e1; padding:8px; width:33%;">
+                ${d.firmaEntrega ? `<img src="${d.firmaEntrega}" style="height:55px;" />` : '<div style="height:55px; color:#94a3b8;">Sin firma</div>'}
+                <div style="border-top:1px solid #94a3b8; margin-top:6px; padding-top:4px;"><b>Firma Operador Entrega</b><br/>${d.operadorEntrega || ''}</div>
+              </td>
+              <td style="border:1px solid #cbd5e1; padding:8px; width:33%;">
+                ${d.firmaSupervisor ? `<img src="${d.firmaSupervisor}" style="height:55px;" />` : '<div style="height:55px; color:#94a3b8;">Pendiente</div>'}
+                <div style="border-top:1px solid #94a3b8; margin-top:6px; padding-top:4px;"><b>Validación Supervisor</b><br/>${d.supervisorNombre || ''}</div>
+              </td>
+            </tr>
+          </table>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
     function whatsappById(id) {
-      const history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
       const d = history.find(h => h.id === id);
       if (d) sendWhatsAppReport(d);
     }
@@ -1049,7 +1310,7 @@
     // ---------- ADMIN: GOOGLE SHEETS, CSV Y RESETEO ----------
     function saveSheetsUrl() {
       const url = document.getElementById('sheets-url').value.trim();
-      localStorage.setItem(LS_SHEETS_URL, url);
+      safeSetItem(LS_SHEETS_URL, url);
       updateSheetsStatus(url);
       showToast(url ? 'URL de Google Sheets guardada.' : 'Enlace eliminado.', 'success');
     }
@@ -1061,15 +1322,15 @@
     }
 
     function exportCSV() {
-      const history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+      const history = JSON.parse(safeGetItem(LS_HISTORY) || '[]');
       if (!history.length) {
         showToast('No hay datos para exportar.', 'warn');
         return;
       }
-      const headers = ['Fecha', 'Tipo', 'Vehículo', 'Placa', 'KMS', 'Operador', 'Combustible', 'Buenos', 'Regulares', 'Deficientes', 'Observaciones'];
+      const headers = ['Fecha', 'Tipo', 'Vehículo', 'Placa', 'KMS', 'Operador Recibe', 'Operador Entrega', 'Combustible', 'Buenos', 'Regulares', 'Deficientes', 'N/A', 'Observaciones'];
       const rows = history.map(d => [
-        d.fecha, d.tipo, d.vehiculo, d.placa, d.kms, d.operador, d.combustible,
-        d.resumen.B, d.resumen.R, d.resumen.D, `"${(d.observaciones || '').replace(/"/g, '""')}"`
+        d.fecha, d.tipo, d.vehiculo, d.placa, d.kms, d.operador, d.operadorEntrega || '', d.combustible,
+        d.resumen.B, d.resumen.R, d.resumen.D, d.resumen['N/A'] || 0, `"${(d.observaciones || '').replace(/"/g, '""')}"`
       ].join(','));
       const csv = [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1082,8 +1343,8 @@
     function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
     function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
     function confirmResetApp() {
-      localStorage.removeItem(LS_HISTORY);
-      localStorage.removeItem(LS_SHEETS_URL);
+      safeRemoveItem(LS_HISTORY);
+      safeRemoveItem(LS_SHEETS_URL);
       document.getElementById('sheets-url').value = '';
       updateSheetsStatus('');
       renderHistory();
